@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9e6df;font:14px syst
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #bar{position:fixed;left:10px;top:52px;display:none;flex-direction:column;gap:6px;background:#fff;border:1px solid #999;border-radius:8px;padding:8px;z-index:6}
 #bar.open{display:flex}
-#bar button{text-align:left;border:0;background:#f3f1ec}
+#pf{display:flex;flex-wrap:wrap;gap:4px}#bar button{text-align:left;border:0;background:#f3f1ec}
 button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;background:#fff;color:#222;cursor:pointer}
 #tabs{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:5}
 #tabs button.on{background:#222;color:#fff}
@@ -20,7 +20,7 @@ button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;bac
 <div id="tabs"><button id="hb" aria-label="Menu">☰</button><button id="t3" class="on">3D</button><button id="ti">Impianti</button></div>
 <div id="imp"></div>
 <canvas id="c"></canvas>
-<div id="bar"><button id="alt">Muri interi</button><button id="top">Vista dall'alto</button><button id="res">Vista iniziale</button><button id="mis">Nascondi misure mobili</button><button id="lv">Livelli</button><button id="mc">Nascondi misure camere</button></div>
+<div id="bar"><button id="alt">Muri interi</button><button id="top">Vista dall'alto</button><button id="res">Vista iniziale</button><button id="mis">Misure mobili</button><div id="pf"><button data-p="Solo muri">Solo muri</button><button data-p="Arredi">Arredi</button><button data-p="Impianti">Impianti</button><button data-p="Tutto">Tutto</button></div><button id="lv">Livelli</button><button id="mc">Misure camere</button></div>
 <div id="lvp"></div>
 <div id="lab"></div>
 <div id="nota">Trascina per ruotare. Rotella o due dita per ingrandire. Spessori, porte, e balconi sono stimati.</div>
@@ -348,7 +348,7 @@ tex3.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwM
 const dims=[["4,00 m",1.30,.35,5.30,.35],["3,83 m",1.55,0,1.55,3.83],["2,95 m",5.40,.35,8.35,.35],["3,83 m",8.05,0,8.05,3.83],
   ["1,40 m",8.35,3.30,9.75,3.30],["4,29 m",2.42,4.20,6.71,4.20],["1,80 m",3.00,3.93,3.00,5.73],["2,94 m",6.81,4.83,9.75,4.83],["1,78 m",9.50,3.93,9.50,5.73],
   ["3,00 m",2.52,9.45,5.52,9.45],["4,13 m",5.57,9.45,9.70,9.45],
-  ["3,83 m",9.45,0,9.45,3.83],["2,37 m",0,6.50,2.37,6.50],["5,87 m",1.80,3.83,1.80,9.70],["5,48 m",2.90,-.80,8.38,-.80],["0,90 m",3.20,-1.23,3.20,-.33],["6,24 m",2.74,10.55,8.98,10.55],["0,90 m",3.20,10.03,3.20,10.93],["3,86 m",3.00,5.83,3.00,9.69],["3,87 m",9.55,5.83,9.55,9.70],["1,60 m",3.51,.15,5.11,.15]];
+  ["3,83 m",9.45,0,9.45,3.83],["5,48 m",2.90,-.80,8.38,-.80],["0,90 m",3.20,-1.23,3.20,-.33],["6,24 m",2.74,10.55,8.98,10.55],["0,90 m",3.20,10.03,3.20,10.93],["3,86 m",3.00,5.83,3.00,9.69],["3,87 m",9.55,5.83,9.55,9.70],["1,60 m",3.51,.15,5.11,.15]];
 // mobili: in rosso; passaggio in verde
 const mob=[["1,60",4.25,.95,4.25,2.55],["0,90",3.35,2.65,4.25,2.65],["2,00",2.54,.75,2.54,2.75],["1,40",1.84,2.45,3.24,2.45],
   ["1,70",7.05,1.05,7.05,2.75],["2,00",5.48,1.45,7.48,1.45],
@@ -357,9 +357,9 @@ const mob=[["1,60",4.25,.95,4.25,2.55],["0,90",3.35,2.65,4.25,2.65],["2,00",2.54
   ["1,40",6.15,7.05,6.15,8.45],["0,90",5.70,7.20,6.60,7.20],["2,10",7.95,6.70,7.95,8.80],["0,90",7.30,8.55,8.20,8.55],["3,83",9.20,5.85,9.20,9.68],["1,10",8.39,7.20,8.39,8.30],["0,50",8.55,8.62,9.05,8.62],["0,35",8.20,8.46,8.55,8.46],["4,36",4.79,6.55,9.15,6.55],["2,70",4.95,6.42,4.95,9.12],
   ["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5],["2,90",4.85,0.4,4.85,3.3],["0,35",4.95,3.4,5.3,3.4],["2,20",1.15,0.7,1.15,2.9],["0,42",1.3,3.0,1.72,3.0],["1,30",2.1,3.5,3.4,3.5],["0,60",3.5,3.23,3.5,3.83],["0,45",5.4,0.45,5.85,0.45],["1,20",6.9,3.35,8.1,3.35],["0,38",8.2,3.45,8.2,3.83],["0,45",9.3,3.6,9.75,3.6]]
   .map(a=>[...a,'#b3261e']).concat([["passaggio 0,70",3.14,7.60,3.84,7.60,'#0b6b2c'],["porta 0,65",3.14,8.23,3.79,8.23,'#0b6b2c']]);
-const DLY=['camera1','camera1','camera2','camera2','camera2','murint','murint','bagno','bagno','murint','murint','camera2','murint','murint','balconi','balconi','balconi','balconi','murint','murint','camera1'];
+const DLY=['camera1','camera1','camera2','camera2','camera2','murint','murint','bagno','bagno','murint','murint','camera2','balconi','balconi','balconi','balconi','murint','murint','camera1'];
 const MLY=['salotto1','salotto1','tappeti','tappeti','camera2','camera2','bagno','bagno','bagno','bagno','bagno','cucina','colonne','penisola','penisola','tavolo','tavolo','living','living','parete','living','living','living','tappeti','tappeti','bagno','bagno','bagno','bagno','camera1','camera1','salotto1','salotto1','camera1','camera1','camera2','camera2','camera2','camera2','penisola','cucina'];
-let showMob=true,showRoom=true;const IMP3=[];
+let showMob=false,showRoom=false;const IMP3=[];
 const lab=document.getElementById('lab');
 let yaw,pitch,dist,PX=0,PZ=0,ZF=1;
 function reset(){yaw=.35;pitch=.95;dist=1}
@@ -407,7 +407,12 @@ document.getElementById('top').onclick=()=>{yaw=0;pitch=1.5708;draw()};
 document.getElementById('res').onclick=()=>{reset();draw()};
 document.getElementById('mc').onclick=e=>{showRoom=!showRoom;e.target.textContent=showRoom?'Nascondi misure camere':'Misure camere';draw()};
 document.getElementById('mis').onclick=e=>{showMob=!showMob;e.target.textContent=showMob?'Nascondi misure mobili':'Misure mobili';draw()};
-onresize=draw;reset();build();draw();
+const PF={'Solo muri':['muri','murint','balconi'],'Arredi':LAYERS.map(l=>l[0]).filter(k=>k!='impianti'),'Impianti':['muri','murint','cucina','pensili','colonne','penisola','impianti'],'Tutto':LAYERS.map(l=>l[0])};
+function profilo(n){LAYERS.forEach(([k])=>ON[k]=PF[n].includes(k));showRoom=showMob=(n=='Tutto');
+  document.querySelectorAll('#lvp input').forEach(c=>c.checked=ON[c.dataset.k]);
+  document.getElementById('mc').textContent=showRoom?'Nascondi misure camere':'Misure camere';document.getElementById('mis').textContent=showMob?'Nascondi misure mobili':'Misure mobili';build();draw()}
+document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>profilo(b.dataset.p));
+onresize=draw;reset();profilo('Arredi');
 
 const IM={mobili:0,prese:1,acqua:1,led:1,quote:1};
 const IMN=[['mobili','Mobili'],['prese','Prese'],['acqua','Acqua'],['led','LED'],['quote','Quote']];
