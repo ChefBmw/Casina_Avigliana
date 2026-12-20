@@ -5,18 +5,31 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#e9e6df;font:14px system-ui,sans-serif;color:#222}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#bar{position:fixed;left:10px;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
+#bar{position:fixed;left:10px;top:52px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;background:#fff;color:#222;cursor:pointer}
+#tabs{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:5}
+#tabs button.on{background:#222;color:#fff}
+#imp{position:fixed;inset:0;top:52px;overflow:auto;background:#fff;display:none;padding:8px}
+#imp svg{width:100%;min-width:760px;height:auto}
+#lvp{position:fixed;left:10px;top:96px;background:#fff;border:1px solid #999;border-radius:8px;padding:8px 12px;display:none;z-index:6;max-height:70vh;overflow:auto}
+#lvp label{display:block;padding:3px 0;cursor:pointer}
 #nota{position:fixed;left:10px;bottom:8px;right:10px;font-size:12px}
 </style></head><body>
+<div id="tabs"><button id="t3" class="on">3D</button><button id="ti">Impianti</button></div>
+<div id="imp"></div>
 <canvas id="c"></canvas>
-<div id="bar"><button id="alt">Muri interi</button><button id="top">Vista dall'alto</button><button id="res">Vista iniziale</button><button id="mis">Nascondi misure mobili</button><button id="mc">Nascondi misure camere</button></div>
+<div id="bar"><button id="alt">Muri interi</button><button id="top">Vista dall'alto</button><button id="res">Vista iniziale</button><button id="mis">Nascondi misure mobili</button><button id="lv">Livelli</button><button id="mc">Nascondi misure camere</button></div>
+<div id="lvp"></div>
 <div id="lab"></div>
 <div id="nota">Trascina per ruotare. Rotella o due dita per ingrandire. Spessori, porte, balconi e scala sono stimati.</div>
 <script>
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true});
 const R=9.75,T=.33,t=.10,H=2.9,DOOR=2.1;
 let low=true,data=[],n=0,CUT=false;
+const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri'],['balconi','Balconi'],['scala','Scala'],['bagno','Bagno'],['camera1','Camera 1'],['camera2','Camera 2 e cabina'],['cucina','Cucina'],['living','Salotto'],['tappeti','Tappeti'],['impianti','Impianti']];
+const ON={};LAYERS.forEach(([k])=>ON[k]=true);
+let rng=[],curL='pavimenti',curS=0;
+function setLayer(k){if(data.length>curS)rng.push([curL,curS,data.length]);curL=k;curS=data.length}
 function box(x1,z1,x2,z2,y1,y2,col){
   if(y2<=y1)return;
   const p=(x,y,z)=>[x,y,z];
@@ -27,7 +40,7 @@ function box(x1,z1,x2,z2,y1,y2,col){
 }
 const WALL=[.96,.94,.90],EXT=[.80,.72,.62],GLASS=[.55,.75,.90];
 function build(){
-  data=[];const h=low?1.0:H;
+  data=[];rng=[];curL='pavimenti';curS=0;const h=low?1.0:H;
   // muro lungo x (dir='x') o lungo z, con aperture [da,a,davanzale]
   function wall(dir,from,to,pos,th,open,col){
     const seg=(a,b,y1,y2,c)=>dir=='x'?box(a,pos,b,pos+th,y1,Math.min(y2,h),c||col):box(pos,a,pos+th,b,y1,Math.min(y2,h),c||col);
@@ -35,12 +48,14 @@ function build(){
     for(const [a,b,sill=0,top=DOOR] of open){seg(s,a,0,h);if(sill){seg(a,b,0,sill);}seg(a,b,top,h);s=b;}
     seg(s,to,0,h);
   }
+  setLayer('pavimenti');
   // pavimenti
   const fl=(x1,z1,x2,z2,c)=>box(x1,z1,x2,z2,-.12,0,c);
   fl(1.30,0,5.35,3.88,[.80,.62,.42]); fl(5.35,0,8.35,3.88,[.85,.68,.48]); fl(8.35,0,R,3.88,[.70,.55,.40]);
   fl(2.37,3.88,6.76,5.78,[.82,.80,.74]); fl(6.76,3.88,R,5.78,[.62,.78,.84]);
   fl(2.47,5.78,5.57,9.70,[.90,.80,.58]); fl(5.57,5.78,R,9.70,[.90,.80,.58]);
   fl(0,3.83,2.37,9.70,[.68,.68,.68]);
+  setLayer('muri');
   fl(.85,-T,R+T,0,EXT); fl(-.85,9.70,R+T,9.70+T,EXT); fl(R,0,R+T,9.70,EXT);
   wall('x',.85,R+T,-T,T,[[3.51,5.11],[5.95,7.40]],EXT);
   if(!CUT)wall('x',-.85,R+T,9.70,T,[[.69,1.58],[3.19,4.75],[6.80,8.36]],EXT);
@@ -62,6 +77,7 @@ function build(){
   }
   wall('z',3.93,5.73,2.32,t,[[4.29,5.03]],WALL);
   wall('z',3.93,5.73,6.71,t,[[3.98,4.68]],WALL);
+  setLayer('bagno');
   { // muri interni del bagno in marmo azzurro (rivestimento 2 cm)
     const BM=[.36,.50,.68],c=.04,y=h;
     box(6.81,3.93,R,3.93+c,0,y,BM);                       // nord
@@ -72,13 +88,16 @@ function build(){
   box(6.74,4.52,6.78,5.22,0,Math.min(h,DOOR),[.50,.35,.24]);
   wall('z',5.83,9.70,2.42,t,[],WALL);
   wall('z',0,3.83,8.33,.04,[[1.0,2.9]],[.97,.97,.96]);
+  setLayer('camera2');
   { // due porte scorrevoli davanti al varco della cabina (1,90 m), su due binari
     const P=[.92,.92,.91],dh=Math.min(h,DOOR),Hd=[.55,.55,.55];
     box(8.285,1.00,8.325,1.97,0,dh,P); box(8.245,1.93,8.285,2.90,0,dh,P);
     box(8.28,1.90,8.285,1.96,.90,Math.min(h,1.10),Hd); box(8.24,1.94,8.245,2.00,.90,Math.min(h,1.10),Hd);
   }   // cabina armadio
   wall('z',3.83,9.70,-.04,.04,[],WALL);
+  setLayer('scala');
   for(let i=0;i<9;i++)box(0,5.88+i*.30,1.2,6.18+i*.30,0,(9-i)*.12,[.72,.72,.72]); // scala
+  setLayer('bagno');
   // mobile bagno 1,50 (profondità 0,50 e altezze stimate)
   const WOOD=[.50,.35,.24],TOP=[.55,.52,.50],WHITE=[1,1,1],DARK=[.22,.22,.22],z=3.93,i0=data.length;
   box(7.20,z,7.75,z+.50,.30,.82,WOOD); box(8.15,z,8.70,z+.50,.30,.82,WOOD);
@@ -119,14 +138,17 @@ function build(){
   }
   // termosifone a sinistra della finestra
   for(let i=0;i<5;i++)box(R-.12,4.08+i*.08,R-.01,4.14+i*.08,.10,.88,[.93,.93,.95]);
+  setLayer('camera1');
   { // camera 1: divano, tappeto, mobile TV, libreria, scrivania (misure stimate)
     const RED=[.10,.16,.36],BL=[.25,.45,.70],CR=[.90,.86,.76],WD=[.27,.27,.29],K=[.15,.15,.17],G=[.25,.50,.22];
     // divano 2 posti 1,60x0,90 rivolto verso la TV
     box(3.35,.95,4.25,2.55,0,.42,RED); box(4.00,.95,4.25,2.55,.42,.85,RED);
     box(3.35,.95,4.00,1.13,.42,.62,RED); box(3.35,2.37,4.00,2.55,.42,.62,RED);
     box(3.40,1.15,3.98,1.74,.42,.50,[.14,.22,.46]); box(3.40,1.76,3.98,2.35,.42,.50,[.14,.22,.46]);
+    setLayer('tappeti');
     // tappeto 2,00x1,40 davanti al divano, con la foto del disegno
     box(1.84,.75,3.24,2.75,0,.012,[.234,.567,.891]);
+    setLayer('camera1');
     // mobile TV
     box(1.30,.70,1.72,2.90,0,.45,WD); box(1.36,1.15,1.42,2.45,.55,1.30,K); box(1.36,1.70,1.55,1.90,.45,.55,K);
     // libreria
@@ -143,6 +165,7 @@ function build(){
       box(x+.04,z+.04,x+.16,z+.16,y,y+.14,CR); box(x,z,x+.20,z+.20,y+.14,y+.34,G);
     }
   }
+  setLayer('camera2');
   { // camera 2: letto 160x200, comodini, mobile basso; cabina con scaffali (misure stimate)
     const WD=[.27,.27,.29],W=[.95,.93,.88],BG=[.62,.55,.42],CR=[.90,.86,.76],G=[.25,.50,.22];
     box(5.40,1.05,5.48,2.75,0,.95,WD);                    // testiera
@@ -159,6 +182,7 @@ function build(){
     for(const y of [.05,.55,.95,1.45,2.07])if(y<h){box(9.30,0,9.75,3.83,y,y+.03,WD);box(8.37,0,9.30,.45,y,y+.03,WD);}
     for(const [z,y] of [[.55,.08],[1.15,.58],[2.15,.08],[3.10,.58],[1.30,.98],[2.40,.98]])if(y<h)box(9.36,z,9.66,z+.45,y,y+.25,CR);
   }
+  setLayer('cucina');
   { // cucina dal disegno del mobiliere, senza penisola (profondità e altezze stimate)
     const F=[.86,.85,.77],TP=[.07,.07,.08],P=[.37,.34,.32],RR=[.50,.17,.12],K=[.17,.17,.18],D=[.55,.54,.49],X=2.52;
     // basi sul muro della scala: 600 DX, 900, 600, 600 SX
@@ -192,8 +216,8 @@ function build(){
     if(!low){box(3.20,6.43,3.74,6.434,1.40,1.41,D);box(4.40,6.43,4.94,6.434,.80,.81,D);
       box(3.68,6.434,3.70,6.45,1.00,1.30,K);box(4.43,6.434,4.45,6.45,1.00,1.30,K);}
     // lavastoviglie (z 6,43-7,03) accanto al lavello; isola con piano cottura
-    box(X+.60,6.47,X+.603,6.99,.10,.82,[.78,.80,.82]); box(X+.60,6.47,X+.603,6.99,.74,.82,K);
-    box(X+.60,6.47,X+1.25,6.99,.10,.12,[.78,.80,.82]); // porta lavastoviglie aperta 0,65
+    box(X+.60,7.97,X+.603,8.49,.10,.82,[.78,.80,.82]); box(X+.60,7.97,X+.603,8.49,.74,.82,K);
+    box(X+.60,7.97,X+1.25,8.49,.10,.12,[.78,.80,.82]); // porta lavastoviglie aperta 0,65
     // isola 1,80 x 1,00 (450+300+300+450+300), piano cottura
     box(4.04,7.35,4.64,9.20,0,.86,P);
     for(const y of [.10,.47,.84])box(4.64,7.35,4.99,9.20,y,y+.02,RR);
@@ -202,6 +226,17 @@ function build(){
     box(4.04,7.35,4.99,9.20,.86,.90,TP);
     box(4.28,7.55,4.80,8.30,.90,.903,K);
   }
+
+  setLayer('impianti');
+  { // punti impianti: perni sottili che sporgono dal muro, con testa colorata
+    const PR=[.88,.14,.37],PB=[.10,.45,.80],PY=[.95,.80,.10];
+    const y_=v=>Math.min(v,2.85);
+    const w1=(z,y,c)=>{y=y_(y);if(y>h)return;box(2.52,z-.006,3.22,z+.006,y-.006,y+.006,c);box(3.17,z-.03,3.23,z+.03,y-.04,y+.04,c)};
+    const w2=(x,y,c)=>{y=y_(y);if(y>h)return;box(x-.006,5.83,x+.006,6.50,y-.006,y+.006,c);box(x-.03,6.45,x+.03,6.51,y-.04,y+.04,c)};
+    w1(6.58,1.10,PR);w1(8.83,1.10,PR);w1(6.73,1.80,PY);w1(7.68,.25,PR);w1(7.48,.44,PB);
+    w2(4.07,.25,PR);w2(4.67,.25,PR);w2(4.07,1.80,PR);
+  }
+  setLayer('living');
   if(!CUT){ // parete attrezzata sul muro di fronte alla cucina (misure stimate)
     const LW=[.86,.80,.70],DK=[.34,.30,.27],RD=[.48,.14,.13],BK=[.10,.10,.11],SC=[.35,.60,.85],BOOK=[.90,.88,.82],Y=[.75,.75,.20];
     box(R-.45,5.85,R,6.45,0,2.45,LW);                              // colonna chiara
@@ -221,6 +256,7 @@ function build(){
     for(const z of [8.75,9.35,9.655])box(R-.40,z,R,z+.025,.15,2.45,DK);
     box(R-.30,8.85,R-.08,9.20,.875,1.06,BOOK); box(R-.30,9.40,R-.08,9.60,1.40,1.65,BOOK);
   }
+  setLayer('living');
   { // tavolo 6 posti, divano, tavolino, senza poltrone (misure stimate)
     const WD=[.50,.48,.46],CR=[.93,.89,.80],G=[.25,.50,.22];
     const seat=(x,z,w,d,side,hb,ha)=>{ // side = lato dello schienale
@@ -240,9 +276,11 @@ function build(){
     for(const [a,b] of [[8.58,7.23],[8.99,7.23],[8.58,8.24],[8.99,8.24]])box(a,b,a+.04,b+.04,0,.38,WD);
     box(8.70,7.62,8.86,7.78,.42,.52,CR); box(8.67,7.59,8.89,7.81,.52,.68,G);
   }
+  setLayer('tappeti');
   { // tappeto 2,70 x 4,36 nel living, con la foto del disegno (colore-marcatore = texture)
     box(4.94,6.42,9.30,9.12,0,.012,[.123,.456,.789]);
   }
+  setLayer('balconi');
   // balconi
   for(const [a,b,z1,z2] of [[2.90,8.38,-1.23,-T],[2.74,8.98,9.70+T,10.93]]){
     if(CUT&&z1>9)continue;
@@ -250,7 +288,10 @@ function build(){
     const out=z1<0?z1:z2-.05;
     box(a,out,b,out+.05,0,1.0,[.35,.35,.38]);box(a,z1,a+.05,z2,0,1.0,[.35,.35,.38]);box(b-.05,z1,b,z2,0,1.0,[.35,.35,.38]);
   }
-  n=data.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  setLayer('fine');
+  let tot=0;for(const [k,a,b] of rng)if(ON[k])tot+=b-a;
+  const fa=new Float32Array(tot);let pos=0;for(const [k,a,b] of rng)if(ON[k]){fa.set(data.slice(a,b),pos);pos+=b-a}
+  n=tot/6;gl.bufferData(gl.ARRAY_BUFFER,fa,gl.STATIC_DRAW);
 }
 const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
 const pr=gl.createProgram();
@@ -298,7 +339,7 @@ const mob=[["1,60",4.25,.95,4.25,2.55],["0,90",3.35,2.65,4.25,2.65],["2,00",2.54
   ["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,70",7.75,4.30,8.45,4.30],["0,80",8.45,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],
   ["2,70",2.80,6.43,2.80,9.13],["2,45",2.52,6.10,4.97,6.10],["1,85",4.30,7.35,4.30,9.20],["0,95",4.04,8.80,4.99,8.80],
   ["1,40",6.15,7.05,6.15,8.45],["0,90",5.70,7.20,6.60,7.20],["2,10",7.95,6.70,7.95,8.80],["0,90",7.30,8.55,8.20,8.55],["3,83",9.20,5.85,9.20,9.68],["1,10",8.39,7.20,8.39,8.30],["0,50",8.55,8.62,9.05,8.62],["0,35",8.20,8.46,8.55,8.46],["4,36",4.94,6.55,9.30,6.55],["2,70",5.10,6.42,5.10,9.12]]
-  .map(a=>[...a,'#b3261e']).concat([["passaggio 0,90",3.14,7.60,4.04,7.60,'#0b6b2c'],["porta 0,65",3.14,6.73,3.79,6.73,'#0b6b2c']]);
+  .map(a=>[...a,'#b3261e']).concat([["passaggio 0,90",3.14,7.60,4.04,7.60,'#0b6b2c'],["porta 0,65",3.14,8.23,3.79,8.23,'#0b6b2c']]);
 let showMob=true,showRoom=true;
 const lab=document.getElementById('lab');
 let yaw,pitch,dist,PX=0,PZ=0,ZF=1;
@@ -332,10 +373,107 @@ cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
   pts.set(e.pointerId,e);draw()};
 const zoom=k=>{dist=Math.min(2,Math.max(.35,dist*k))};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));draw()},{passive:false});
+(function(){const p=document.getElementById('lvp');
+  p.innerHTML=LAYERS.map(([k,t])=>'<label><input type="checkbox" data-k="'+k+'" checked> '+t+'</label>').join('');
+  p.onchange=e=>{ON[e.target.dataset.k]=e.target.checked;build();draw()};
+  document.getElementById('lv').onclick=()=>{p.style.display=p.style.display=='block'?'none':'block'};})();
 document.getElementById('alt').onclick=e=>{low=!low;e.target.textContent=low?'Muri interi':'Muri bassi';build();draw()};
 document.getElementById('top').onclick=()=>{yaw=0;pitch=1.5708;draw()};
 document.getElementById('res').onclick=()=>{reset();draw()};
 document.getElementById('mc').onclick=e=>{showRoom=!showRoom;e.target.textContent=showRoom?'Nascondi misure camere':'Misure camere';draw()};
 document.getElementById('mis').onclick=e=>{showMob=!showMob;e.target.textContent=showMob?'Nascondi misure mobili':'Misure mobili';draw()};
 onresize=draw;reset();build();draw();
+
+function drawImp(){
+  const S=150,fy=560,L1=3.30,L2=2.60,x1=60,x2=x1+L1*S+120,Hw=3.0;
+  const Y=h=>fy-h*S;
+  let o='<svg viewBox="0 0 1100 730" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">';
+  // posizione lungo la parete: m=1 angolo a destra (distanza d dall'angolo), m=0 angolo a sinistra
+  const X=(ox,L,d,m)=>m?ox+(L-d)*S:ox+d*S;
+  const R_=(ox,L,m,a,b,h1,h2,fill,txt)=>{const xa=X(ox,L,m?b:a,m),xb=X(ox,L,m?a:b,m);
+    o+='<rect x="'+xa+'" y="'+Y(h2)+'" width="'+(xb-xa)+'" height="'+((h2-h1)*S)+'" fill="'+fill+'" stroke="#888"/>';
+    if(txt)o+='<text x="'+((xa+xb)/2)+'" y="'+(Y(h2)+((h2-h1)*S)/2+4)+'" text-anchor="middle" font-size="11" fill="#555">'+txt+'</text>'};
+  const wall=(ox,L,m,title)=>{
+    o+='<rect x="'+ox+'" y="'+Y(Hw)+'" width="'+(L*S)+'" height="'+(Hw*S)+'" fill="#faf8f3" stroke="#222" stroke-width="2"/>';
+    o+='<line x1="'+ox+'" y1="'+Y(2.9)+'" x2="'+(ox+L*S)+'" y2="'+Y(2.9)+'" stroke="#999" stroke-dasharray="5 4"/><text x="'+(m?ox+4:ox+L*S-4)+'" y="'+(Y(2.9)-4)+'" text-anchor="'+(m?'start':'end')+'" font-size="11" fill="#777">soffitto modello 2,90</text>';
+    o+='<line x1="'+(ox-10)+'" y1="'+fy+'" x2="'+(ox+L*S+10)+'" y2="'+fy+'" stroke="#222" stroke-width="2.5"/>';
+    o+='<text x="'+ox+'" y="'+(Y(Hw)-30)+'" font-size="16" font-weight="bold" fill="#222">'+title+'</text>';
+    o+='<text x="'+(m?ox+L*S+8:ox-8)+'" y="'+(fy+16)+'" text-anchor="'+(m?'start':'end')+'" font-size="11" fill="#555">angolo</text>';
+    o+='<line x1="'+(m?ox+L*S:ox)+'" y1="'+Y(Hw)+'" x2="'+(m?ox+L*S:ox)+'" y2="'+fy+'" stroke="#222" stroke-width="4"/>';
+  };
+  const pt=(ox,L,m,d,h,lab,kind,lf)=>{const x=X(ox,L,d,m),y=Y(h);
+    const col={s:'#8a3d00',w:'#1a6fb5',l:'#7a6200'}[kind],ln={s:'#c25b00',w:'#1a6fb5',l:'#a88a00'}[kind];
+    o+='<line x1="'+x+'" y1="'+fy+'" x2="'+x+'" y2="'+y+'" stroke="'+ln+'" stroke-dasharray="3 3"/>';
+    if(kind=='s')o+='<rect x="'+(x-6)+'" y="'+(y-8)+'" width="12" height="16" rx="2" fill="#e0245e" stroke="#7a0f33"/>';
+    if(kind=='w')o+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#bfe3f7" stroke="#1a6fb5" stroke-width="2"/>';
+    if(kind=='l')o+='<path d="M'+(x-9)+' '+y+' L'+x+' '+(y-8)+' L'+(x+9)+' '+y+' L'+x+' '+(y+8)+' Z" fill="#ffe766" stroke="#a88a00" stroke-width="2"/>';
+    o+='<text x="'+(lf?x-12:x+12)+'" y="'+(y+4)+'"'+(lf?' text-anchor="end"':'')+' font-size="12" font-weight="bold" fill="'+col+'">'+lab+' · h '+Math.round(h*100)+'</text>'};
+  const dims=(ox,L,m,offs)=>{offs.forEach((d,i)=>{const y=fy+26+i*17,xa=X(ox,L,0,m),xb=X(ox,L,d,m);
+    o+='<line x1="'+xa+'" y1="'+y+'" x2="'+xb+'" y2="'+y+'" stroke="#222"/><line x1="'+xa+'" y1="'+(y-4)+'" x2="'+xa+'" y2="'+(y+4)+'" stroke="#222"/><line x1="'+xb+'" y1="'+(y-4)+'" x2="'+xb+'" y2="'+(y+4)+'" stroke="#222"/>';
+    o+='<text x="'+((xa+xb)/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="11" fill="#222">'+Math.round(d*100)+' cm</text>'})};
+  // parete lavandino: angolo a destra
+  wall(x1,L1,1,'Parete lavandino');
+  R_(x1,L1,1,0,.60,0,2.20,'#e3dfd6','colonne');
+  R_(x1,L1,1,.60,L1,0,.90,'#eceae4','basi');
+  R_(x1,L1,1,.60,L1,1.45,2.20,'#e3dfd6','pensili');
+  R_(x1,L1,1,2.14,2.66,.10,.82,'#d6dadd','lavastov.');
+  pt(x1,L1,1,.75,1.10,'P/Cortesia','s',1);pt(x1,L1,1,3.00,1.10,'P/Cortesia','s',0);pt(x1,L1,1,.90,1.80,'Fili LED','l',1);
+  pt(x1,L1,1,1.85,.25,'P/LVST','s',1);pt(x1,L1,1,1.65,.44,'H2O','w',0);
+  dims(x1,L1,1,[.75,.90,1.65,1.85,3.00]);
+  // parete colonne: angolo a sinistra
+  wall(x2,L2,0,'Parete colonne');
+  R_(x2,L2,0,0,.65,0,2.20,'#e3dfd6','angolo');R_(x2,L2,0,.65,1.25,0,2.20,'#e3dfd6','dispensa');
+  R_(x2,L2,0,1.25,1.85,0,2.20,'#e3dfd6','');R_(x2,L2,0,1.85,2.45,0,2.20,'#e3dfd6','frigo');
+  R_(x2,L2,0,1.30,1.80,.75,1.33,'#bfc5ca','forno inf.');R_(x2,L2,0,1.30,1.80,1.40,1.82,'#bfc5ca','forno sup.');
+  pt(x2,L2,0,1.55,.25,'P/Forno inf.','s',1);pt(x2,L2,0,2.15,.25,'P/Frigo','s',0);pt(x2,L2,0,1.55,1.80,'P/Forno sup.','s',1);
+  dims(x2,L2,0,[1.55,2.15]);
+  o+='<text x="60" y="715" font-size="12" fill="#555">Quote in cm. h = altezza da terra. Distanze dall\'angolo tra le due pareti. Dal disegno del mobiliere (rif. Putero). Altezza acqua stimata (non quotata). Mobili stimati.</text>';
+  document.getElementById('imp').innerHTML=o+'</svg>'+cornerSvg();
+}
+function cornerSvg(){
+  const S=170,cx=560,y0=590,c=.866,sn=.5;
+  const P=(x,y,z)=>{const dx=x-2.52,dz=z-5.83;return [cx+(dx-dz)*c*S, y0-y*S+(dx+dz)*sn*S]};
+  const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  let o='<svg viewBox="0 0 1100 1120" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">';
+  o+='<text x="40" y="40" font-size="16" font-weight="bold" fill="#222">Vista d\'angolo (prospettiva)</text>';
+  const HW=3.05,LA=9.13,LB=5.12;
+  // pareti
+  o+='<polygon points="'+pt([P(2.52,0,5.83),P(2.52,0,LA),P(2.52,HW,LA),P(2.52,HW,5.83)])+'" fill="#faf8f3" stroke="#222" stroke-width="2"/>';
+  o+='<polygon points="'+pt([P(2.52,0,5.83),P(LB,0,5.83),P(LB,HW,5.83),P(2.52,HW,5.83)])+'" fill="#f3f0e8" stroke="#222" stroke-width="2"/>';
+  o+='<polygon points="'+pt([P(2.52,2.9,5.83),P(2.52,2.9,LA)])+'" fill="none" stroke="#999"/>';
+  o+='<polyline points="'+pt([P(2.52,2.9,LA),P(2.52,2.9,5.83),P(LB,2.9,5.83)])+'" fill="none" stroke="#999" stroke-dasharray="5 4"/>';
+  o+='<polyline points="'+pt([P(2.52,0,LA),P(2.52,0,5.83),P(LB,0,5.83)])+'" fill="none" stroke="#222" stroke-width="3"/>';
+  // mobili (trasparenti)
+  const box=(x1,x2,z1,z2,y1,y2,f,lab)=>{
+    o+='<polygon points="'+pt([P(x1,y2,z1),P(x2,y2,z1),P(x2,y2,z2),P(x1,y2,z2)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
+    o+='<polygon points="'+pt([P(x2,y1,z1),P(x2,y1,z2),P(x2,y2,z2),P(x2,y2,z1)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
+    o+='<polygon points="'+pt([P(x1,y1,z2),P(x2,y1,z2),P(x2,y2,z2),P(x1,y2,z2)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
+    if(lab){const q=P((x1+x2)/2,(y1+y2)/2,z2);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#444">'+lab+'</text>'}
+  };
+  const rA=(z1,z2,y1,y2,f,t)=>{o+='<polygon points="'+pt([P(2.52,y1,z1),P(2.52,y1,z2),P(2.52,y2,z2),P(2.52,y2,z1)])+'" fill="'+f+'" stroke="#888"/>';if(t){const q=P(2.52,(y1+y2)/2,(z1+z2)/2);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#555">'+t+'</text>'}};
+  const rB=(x1,x2,y1,y2,f,t)=>{o+='<polygon points="'+pt([P(x1,y1,5.83),P(x2,y1,5.83),P(x2,y2,5.83),P(x1,y2,5.83)])+'" fill="'+f+'" stroke="#888"/>';if(t){const q=P((x1+x2)/2,(y1+y2)/2,5.83);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#555">'+t+'</text>'}};
+  rA(5.83,6.43,0,2.20,'#e3dfd6','');rA(6.43,9.13,0,.90,'#eceae4','basi');rA(6.43,9.13,1.45,2.20,'#e3dfd6','pensili');rA(7.97,8.49,.10,.82,'#d6dadd','lavastov.');
+  rB(2.52,3.17,0,2.20,'#e3dfd6','angolo');rB(3.17,3.77,0,2.20,'#e3dfd6','dispensa');rB(3.77,4.37,0,2.20,'#e3dfd6','');rB(4.37,4.97,0,2.20,'#e3dfd6','frigo');
+  rB(3.82,4.32,.75,1.33,'#bfc5ca','forno inf.');rB(3.82,4.32,1.40,1.82,'#bfc5ca','forno sup.');
+  // punti
+  const lab=(q,t,col,lf)=>'<text x="'+(lf?q[0]-14:q[0]+14)+'" y="'+(q[1]+4)+'"'+(lf?' text-anchor="end"':'')+' font-size="12" font-weight="bold" fill="'+col+'">'+t+'</text>';
+  const sock=(x,h,z,t,lf)=>{const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#c25b00" stroke-dasharray="3 3"/><rect x="'+(q[0]-6)+'" y="'+(q[1]-8)+'" width="12" height="16" rx="2" fill="#e0245e" stroke="#7a0f33"/>'+lab(q,t+' · '+Math.round(h*100),'#8a3d00',lf)};
+  const wat=(x,h,z,t,lf)=>{const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#1a6fb5" stroke-dasharray="3 3"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="#bfe3f7" stroke="#1a6fb5" stroke-width="2"/>'+lab(q,t+' · '+Math.round(h*100),'#1a6fb5',lf)};
+  const led=(x,h,z,t,lf)=>{const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#a88a00" stroke-dasharray="3 3"/><path d="M'+(q[0]-9)+' '+q[1]+' L'+q[0]+' '+(q[1]-8)+' L'+(q[0]+9)+' '+q[1]+' L'+q[0]+' '+(q[1]+8)+' Z" fill="#ffe766" stroke="#a88a00" stroke-width="2"/>'+lab(q,t+' · '+Math.round(h*100),'#7a6200',lf)};
+  sock(2.52,1.10,6.58,'P/Cortesia',1);sock(2.52,1.10,8.83,'P/Cortesia',1);led(2.52,1.80,6.73,'Fili LED',1);
+  sock(2.52,.25,7.68,'P/LVST',1);wat(2.52,.44,7.48,'H2O',1);
+  sock(4.07,.25,5.83,'P/Forno inf.');sock(4.67,.25,5.83,'P/Frigo');sock(4.07,1.80,5.83,'P/Forno sup.');
+  // distanze dall'angolo, scritte sotto il piede di ogni punto
+  [[2.52,6.58,75,0],[2.52,6.73,90,1],[2.52,7.48,165,0],[2.52,7.68,185,1],[2.52,8.83,300,0],[4.07,5.83,155,0],[4.67,5.83,215,0]].forEach(([x,z,d,k])=>{const f=P(x,0,z);o+='<text x="'+f[0]+'" y="'+(f[1]+16+k*14)+'" text-anchor="middle" font-size="12" fill="#222">'+d+' cm</text>'});
+  o+='<text x="40" y="1100" font-size="12" fill="#555">Quote in cm. Altezze da terra (h). Distanze dall\'angolo. Mobili stimati.</text>';
+  return o+'</svg>';
+}
+function tab(i){
+  const on=i==='i';
+  document.getElementById('imp').style.display=on?'block':'none';
+  for(const id of ['c','bar','lab','nota'])document.getElementById(id).style.display=on?'none':(id=='bar'?'flex':'block');
+  document.getElementById('ti').classList.toggle('on',on);document.getElementById('t3').classList.toggle('on',!on);
+  if(on)drawImp();else draw()
+}
+document.getElementById('t3').onclick=()=>tab('3');document.getElementById('ti').onclick=()=>tab('i');
 </script></body></html>
