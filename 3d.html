@@ -253,24 +253,31 @@ function build(){
     }
   }
   setLayer('parete');
-  if(!CUT){ // parete attrezzata sul muro di fronte alla cucina (misure stimate)
-    const LW=[.86,.80,.70],DK=[.34,.30,.27],RD=[.48,.14,.13],BK=[.10,.10,.11],SC=[.35,.60,.85],BOOK=[.90,.88,.82],Y=[.75,.75,.20];
-    box(R-.45,5.85,R,6.45,0,2.45,LW);                              // colonna chiara
-    box(R-.60,6.45,R,8.75,.15,.62,LW); box(R-.62,6.45,R,8.75,.62,.66,LW);
-    for(const z of [7.22,7.98])box(R-.603,z,R-.60,z+.01,.15,.62,DK);
-    box(R-.30,7.65,R-.26,8.70,.72,1.34,BK); box(R-.305,7.69,R-.30,8.66,.76,1.30,SC); box(R-.34,8.05,R-.22,8.30,.66,.72,BK);
-    for(const y of [1.05,1.42])box(R-.28,6.45,R,7.55,y,y+.04,LW);  // mensole
-    box(R-.18,6.75,R-.08,7.00,1.46,1.70,BOOK); box(R-.25,6.60,R-.12,6.75,.66,.92,[.80,.66,.45]);
-    // libreria alta
-    box(R-.02,6.45,R,8.75,1.78,2.45,DK);
-    for(const y of [1.78,2.11,2.43])box(R-.35,6.45,R,8.75,y,y+.025,DK);
-    for(const z of [6.45,7.02,7.60,8.17,8.73])box(R-.35,z,R,z+.025,1.78,2.45,DK);
-    for(const [z,y,c] of [[6.55,1.805,BOOK],[6.60,2.135,BOOK],[7.15,1.805,BOOK],[7.75,2.135,Y],[8.30,1.805,BOOK],[8.35,2.135,BK]])box(R-.28,z,R-.05,z+.32,y,y+.24,c);
-    // modulo bordeaux e vani a destra
-    box(R-.02,8.75,R,9.68,.15,2.45,DK); box(R-.45,8.75,R,9.35,1.10,2.11,RD); box(R-.45,8.75,R,9.35,.15,.55,RD);
-    for(const y of [.55,.85,1.08,2.11,2.43])box(R-.40,8.75,R,9.68,y,y+.025,DK);
-    for(const z of [8.75,9.35,9.655])box(R-.40,z,R,z+.025,.15,2.45,DK);
-    box(R-.30,8.85,R-.08,9.20,.875,1.06,BOOK); box(R-.30,9.40,R-.08,9.60,1.40,1.65,BOOK);
+  if(!CUT){ // parete attrezzata 330 cm da disegno (profondita stimate)
+    const LW=[.86,.80,.70],DK=[.34,.30,.27],RD=[.48,.14,.13],BK=[.10,.10,.11],SC=[.35,.60,.85];
+    const zL=5.83,z0=zL+.57,zb=z0+2.40,ze=z0+3.30,zm=zb+.60; // 330 cm: base 90+60+90, torre 60+30
+    const nic=(z1,z2,y1,y2,d)=>{box(R-.04,z1,R-.02,z2,y1,y2,DK);box(R-d,z1,R,z1+.025,y1,y2,DK);box(R-d,z2-.025,R,z2,y1,y2,DK);box(R-d,z1,R,z2,y1,y1+.025,DK);box(R-d,z1,R,z2,y2-.025,y2,DK)};
+    // schiena su tutta la parete
+    box(R-.02,5.83,R,9.70,.15,2.45,[.80,.76,.69]);
+    // colonna sx 57 cm (nicchie rettangolari) a riempimento
+    nic(zL,z0,.15,.44,.45); box(R-.45,zL,R,z0,.44,.79,RD);
+    for(const y of [.79,1.12,1.45,1.78])nic(zL,z0,y,y+.33,.45);
+    nic(zL,z0,2.11,2.45,.36);
+    // base sospesa 60 cm, 3 moduli
+    box(R-.60,z0,R,zb,.15,.62,LW); box(R-.62,z0,R,zb,.62,.66,LW);
+    for(const z of [z0+.90,z0+1.50])box(R-.603,z,R-.60,z+.01,.15,.62,DK);
+    // torre 90 cm: 60 + 30
+    nic(zb,zm,.15,.44,.45); nic(zm,ze,.15,.44,.45);
+    box(R-.45,zb,R,ze,.44,.79,RD);
+    nic(zb,zm,.79,1.08,.45);
+    box(R-.45,zb,R,zm,1.08,2.11,RD);
+    for(const y of [.79,1.12,1.45,1.78])nic(zm,ze,y,y+.33,.45);
+    // pensili: due file sopra la base (90+60+90) e sopra la torre
+    for(const [a,b] of [[z0,z0+.90],[z0+.90,z0+1.50],[z0+1.50,zb]]){nic(a,b,2.11,2.45,.36);nic(a,b,1.78,2.11,.36)}
+    nic(zb,zm,2.11,2.45,.36); nic(zm,ze,2.11,2.45,.36);
+    // mensole (135 e 90 cm) e TV sulla base
+    box(R-.28,z0,R,z0+1.35,1.30,1.35,LW); box(R-.28,z0,R,z0+.90,1.13,1.18,LW);
+    box(R-.30,z0+1.40,R-.26,z0+2.36,.72,1.28,BK); box(R-.305,z0+1.44,R-.30,z0+2.32,.76,1.24,SC);
   }
   setLayer('living');
   { // tavolo 6 posti, divano, tavolino, senza poltrone (misure stimate)
