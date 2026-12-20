@@ -1,0 +1,307 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piantina millimetrata</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#e9e6df;color:#222}
+#top{position:fixed;left:0;right:0;top:0;height:44px;background:#fff;border-bottom:1px solid #ccc;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
+#top button{font-size:20px;padding:2px 10px}
+#pan{position:fixed;left:10px;top:52px;width:250px;max-height:80vh;overflow:auto;background:#fffe;border:1px solid #bbb;border-radius:6px;padding:8px;display:none;z-index:4}
+#pan.open{display:block}
+#pan label{display:block;margin:3px 0}
+#pan .r{display:flex;gap:6px;align-items:center}
+#pan input[type=range]{width:70px}
+#wrap{position:absolute;top:44px;left:0;right:0;bottom:0;overflow:auto}
+svg{display:block;margin:auto;background:#fff;box-shadow:0 0 8px #0004}
+.t{font:2.6px sans-serif}
+</style></head><body>
+<div id="top"><button id="mb">☰</button><b>Piantina millimetrata 1:50</b><a href="index.html">Home</a>
+<span id="info" style="margin-left:auto"></span></div>
+<div id="pan"></div>
+<div id="wrap"><svg id="s" viewBox="0 0 260 280" width="1040" height="1120"></svg></div>
+<script>
+const OX=1.7,OZ=2.0,K=20;               // 1 m = 20 mm su carta (scala 1:50)
+const X=x=>(x+OX)*K, Z=z=>(z+OZ)*K;
+const R=9.75,T=.33,t=.10,NS='http://www.w3.org/2000/svg';
+const s=document.getElementById('s');
+const el=(p,n,a,txt)=>{const e=p.closest&&p.closest('#pan')?document.createElement(n):document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+// carta millimetrata: 1 mm, 5 mm, 10 mm
+const d=el(s,'defs',{});
+const mk=(id,sz,col,w)=>{const p=el(d,'pattern',{id,width:sz,height:sz,patternUnits:'userSpaceOnUse'});el(p,'path',{d:`M${sz} 0H0V${sz}`,fill:'none',stroke:col,'stroke-width':w})};
+mk('g1',1,'#f2b3b3',.08);mk('g5',5,'#e88a8a',.15);mk('g10',10,'#d85b5b',.25);
+const LV={}; // livelli
+function layer(k,nome,fn,fisso){const g=el(s,'g',{id:'L_'+k});LV[k]={g,nome,fisso};fn(g)}
+// ---- livello 0: carta
+layer('carta','Carta millimetrata',g=>{['g1','g5','g10'].forEach(i=>el(g,'rect',{width:260,height:280,fill:`url(#${i})`}))},true);
+// ---- helper muri
+const rect=(g,x1,z1,x2,z2,fill,stroke='#222')=>el(g,'rect',{x:X(x1),y:Z(z1),width:(x2-x1)*K,height:(z2-z1)*K,fill,stroke,'stroke-width':.25});
+function wall(g,dir,from,to,pos,th,open,fill){
+  const seg=(a,b)=>{if(b-a>.001)dir=='x'?rect(g,a,pos,b,pos+th,fill):rect(g,pos,a,pos+th,b,fill)};
+  let c=from;for(const [a,b] of open){seg(c,a);c=b}seg(c,to);
+}
+layer('pavimenti','Pavimenti',g=>{
+  const f=(x1,z1,x2,z2,c)=>rect(g,x1,z1,x2,z2,c,'none');
+  f(1.30,0,8.35,3.88,'#c8a074c0');f(8.35,0,R,3.88,'#b48c66c0');
+  f(2.37,3.88,6.76,5.78,'#d1ccbdc0');f(6.76,3.88,R,5.78,'#9fc7d6c0');
+  f(2.47,5.78,R,9.70,'#e5cc94c0');f(0,3.83,2.37,9.70,'#adadadc0');
+});
+layer('gres','Pavimento gres grigio nuvola 120x60, posa 45°',g=>{
+  // piastrella 1,20 x 0,60 m, giunti sfalsati, ruotata di 45°
+  const W=1.2*K,Hh=.6*K,pt=el(d,'pattern',{id:'gres',width:W,height:2*Hh,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+  el(pt,'rect',{width:W,height:2*Hh,fill:'#cfd1d3'});
+  const l=(x1,y1,x2,y2)=>el(pt,'line',{x1,y1,x2,y2,stroke:'#8d9094','stroke-width':.18});
+  l(0,0,W,0);l(0,Hh,W,Hh);l(0,0,0,Hh);l(W/2,Hh,W/2,2*Hh);
+  const f=(x1,z1,x2,z2)=>el(g,'rect',{x:X(x1),y:Z(z1),width:(x2-x1)*K,height:(z2-z1)*K,fill:'url(#gres)'});
+  f(1.30,0,R,3.88);f(2.37,3.88,R,5.78);f(2.47,5.78,R,9.70);f(0,3.83,2.37,5.88);
+});
+layer('muri','Muri esterni',g=>{
+  const E='#9a8a76';
+  rect(g,.85,-T,R+T,0,E);rect(g,-.85,9.70,R+T,9.70+T,E);rect(g,R,0,R+T,9.70,E);
+  // aperture (finestre) come vuoto con linea sottile
+  [[3.51,5.11],[5.95,7.40]].forEach(([a,b])=>{rect(g,a,-T,b,0,'#cfe6f3');});
+  [[.69,1.58],[3.19,4.75],[6.80,8.36]].forEach(([a,b])=>{rect(g,a,9.70,b,9.70+T,'#cfe6f3');});
+  rect(g,R,4.50,R+T,5.15,'#cfe6f3');
+  rect(g,-.04,3.83,0,9.70,'#f4f2ec');
+});
+layer('murint','Muri interni',g=>{
+  const W='#f4f2ec';
+  wall(g,'z',0,3.83,1.26,.04,[],W);wall(g,'z',0,3.83,5.30,t,[],W);
+  wall(g,'x',0,R,3.83,t,[[3.71,4.65],[5.60,6.31]],W);
+  wall(g,'x',6.71,R,5.73,t,[],W);wall(g,'x',2.42,4.97,5.73,t,[],W);
+  wall(g,'z',3.93,5.73,2.32,t,[[4.29,5.03]],W);wall(g,'z',3.93,5.73,6.71,t,[[3.98,4.68]],W);
+  wall(g,'z',5.83,9.70,2.42,t,[],W);wall(g,'z',0,3.83,8.33,.04,[[1.0,2.9]],W);
+  // arco 4,97-6.71
+  el(g,'path',{d:`M${X(4.97)} ${Z(5.73)}H${X(6.71)}`,stroke:'#222','stroke-width':.25,'stroke-dasharray':'1 1'});
+});
+// misure stanze
+const dims=[["4,00 m",1.30,.35,5.30,.35],["3,83 m",1.55,0,1.55,3.83],["2,95 m",5.40,.35,8.35,.35],["3,83 m",8.05,0,8.05,3.83],["1,40 m",8.35,3.30,9.75,3.30],["4,29 m",2.42,4.20,6.71,4.20],["1,80 m",3.00,3.93,3.00,5.73],["2,94 m",6.81,4.83,9.75,4.83],["1,78 m",9.50,3.93,9.50,5.73],["3,00 m",2.52,9.45,5.52,9.45],["4,13 m",5.57,9.45,9.70,9.45],["3,83 m",9.45,0,9.45,3.83],["2,37 m",0,6.50,2.37,6.50],["5,87 m",1.80,3.83,1.80,9.70],["5,48 m",2.90,-.80,8.38,-.80],["0,90 m",3.20,-1.23,3.20,-.33],["6,24 m",2.74,10.55,8.98,10.55],["0,90 m",3.20,10.03,3.20,10.93],["3,86 m",3.00,5.83,3.00,9.69],["3,87 m",9.55,5.83,9.55,9.70],["1,60 m",3.51,.15,5.11,.15]];
+layer('misure','Misure stanze',g=>{
+  for(const [txt,x1,z1,x2,z2] of dims){
+    const a=[X(x1),Z(z1)],b=[X(x2),Z(z2)];
+    el(g,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#123a8c','stroke-width':.25});
+    for(const p of [a,b]){const v=x1==x2;el(g,'line',{x1:p[0]-(v?1:0),y1:p[1]-(v?0:1),x2:p[0]+(v?1:0),y2:p[1]+(v?0:1),stroke:'#123a8c','stroke-width':.25})}
+    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],v=x1==x2;
+    el(g,'text',{x:m[0]+(v?-1:0),y:m[1]+(v?0:-1),class:'t',fill:'#123a8c','text-anchor':'middle',transform:v?`rotate(-90 ${m[0]-1} ${m[1]})`:''},txt);
+  }
+});
+
+function dimLine(g,[txt,x1,z1,x2,z2,col='#123a8c']){
+  const a=[X(x1),Z(z1)],b=[X(x2),Z(z2)],v=x1==x2;
+  el(g,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,'stroke-width':.25});
+  for(const p of [a,b])el(g,'line',{x1:p[0]-(v?1:0),y1:p[1]-(v?0:1),x2:p[0]+(v?1:0),y2:p[1]+(v?0:1),stroke:col,'stroke-width':.25});
+  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  el(g,'text',{x:m[0]+(v?-1:0),y:m[1]+(v?0:-1),class:'t',fill:col,'text-anchor':'middle',transform:v?`rotate(-90 ${m[0]-1} ${m[1]})`:''},txt);
+}
+const rr=(g,x1,z1,x2,z2,fill,stroke='#333',w=.25,extra={})=>el(g,'rect',Object.assign({x:X(x1),y:Z(z1),width:(x2-x1)*K,height:(z2-z1)*K,fill,stroke,'stroke-width':w},extra));
+const pianta=(g,x,z)=>{el(g,'circle',{cx:X(x+.1),cy:Z(z+.1),r:.1*K,fill:'#6aa84f',stroke:'#2d5a1e','stroke-width':.2})};
+layer('mobcam1','Mobili camera 1',g=>{
+  // tappeto 2,00 x 1,40
+  rr(g,1.84,.75,3.24,2.75,'#4a90e2aa','#2a5fa8',.25,{'stroke-dasharray':'1.5 1'});
+  // mobile TV
+  rr(g,1.30,.70,1.72,2.90,'#4a4a4e');rr(g,1.36,1.15,1.42,2.45,'#222');
+  // divano 1,60 x 0,90: schienale a est, braccioli, due cuscini
+  rr(g,3.35,.95,4.25,2.55,'#1b2a5c');rr(g,3.40,1.15,3.98,1.74,'#243a78','#0e1a40');rr(g,3.40,1.76,3.98,2.35,'#243a78','#0e1a40');
+  // libreria 0,35 x 2,90
+  rr(g,4.95,.40,5.30,3.30,'#4a4a4e');
+  for(const z of [.40,1.36,2.32,3.27])el(g,'line',{x1:X(4.95),y1:Z(z),x2:X(5.30),y2:Z(z),stroke:'#222','stroke-width':.2});
+  for(const [z] of [[.6],[1.6],[2.5]])rr(g,5.00,z,5.22,z+.35,'#e6dcc2','#8a7f60',.15);
+  // scrivania 1,30 x 0,60, monitor, sedia
+  rr(g,2.10,3.23,3.40,3.83,'#6b6b70');rr(g,2.50,3.68,3.00,3.72,'#111');
+  rr(g,2.52,2.78,2.98,3.22,'#2a2a2e');
+  pianta(g,1.40,.75);pianta(g,1.40,2.65);pianta(g,4.98,3.00);pianta(g,3.15,3.55);
+  el(g,'text',{x:X(2.2),y:Z(.5),class:'t'},'TV');el(g,'text',{x:X(3.5),y:Z(1.0)-1,class:'t'},'divano');el(g,'text',{x:X(2.2),y:Z(3.1),class:'t'},'scrivania');el(g,'text',{x:X(5.35),y:Z(.37),class:'t'},'libreria');
+});
+layer('mobcam1m','Misure mobili camera 1',g=>{
+  [["1,60",4.25,.95,4.25,2.55],["0,90",3.35,2.65,4.25,2.65],["2,00",2.54,.75,2.54,2.75],["1,40",1.84,2.45,3.24,2.45],["2,90",4.85,0.4,4.85,3.3],["0,35",4.95,3.4,5.3,3.4],["2,20",1.15,0.7,1.15,2.9],["0,42",1.3,3.0,1.72,3.0],["1,30",2.1,3.5,3.4,3.5],["0,60",3.5,3.23,3.5,3.83]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+});
+layer('mobcam2','Mobili camera 2 e cabina',g=>{
+  // letto 1,60 x 2,00 con testiera, cuscini, copriletto
+  rr(g,5.40,1.05,5.48,2.75,'#444');rr(g,5.48,1.05,7.48,2.75,'#f2eee2');rr(g,6.55,1.06,7.47,2.74,'#9e8c6b','#6d5f45',.2);
+  for(const z of [1.22,1.98])rr(g,5.55,z,5.95,z+.60,'#e6dcc2','#8a7f60',.2);
+  // comodini
+  for(const z of [.55,2.80]){rr(g,5.40,z,5.85,z+.45,'#4a4a4e');rr(g,5.55,z+.16,5.68,z+.29,'#e6dcc2','#8a7f60',.15)}
+  // mobile basso + pianta
+  rr(g,6.90,3.45,8.10,3.83,'#4a4a4e');pianta(g,7.00,3.55);
+  // porte scorrevoli cabina
+  rr(g,8.285,1.00,8.325,1.97,'#d8d8d4','#555',.2);rr(g,8.245,1.93,8.285,2.90,'#d8d8d4','#555',.2);
+  // cabina armadio: scaffali sul lato est e sul fondo
+  rr(g,9.30,0,9.75,3.83,'#9a8f7a88','#444',.25);
+  for(const z of [0,.95,1.91,2.87,3.79])el(g,'line',{x1:X(9.30),y1:Z(z),x2:X(9.75),y2:Z(z),stroke:'#444','stroke-width':.3});
+  rr(g,8.37,0,9.30,.45,'#9a8f7a88','#444',.25);
+  for(const [z] of [[.55],[1.15],[2.15],[3.10]])rr(g,9.36,z,9.66,z+.45,'#e6dcc2','#8a7f60',.15);
+  el(g,'text',{x:X(5.9),y:Z(2.0),class:'t'},'letto');el(g,'text',{x:X(8.9),y:Z(1.7),class:'t','text-anchor':'middle'},'cabina');
+});
+layer('mobcam2m','Misure mobili camera 2',g=>{
+  [["1,70",7.05,1.05,7.05,2.75],["2,00",5.48,1.45,7.48,1.45],["0,45",5.4,0.45,5.85,0.45],["1,20",6.9,3.35,8.1,3.35],["0,38",8.2,3.45,8.2,3.83],["0,45",9.3,3.6,9.75,3.6]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+});
+layer('bagno','Bagno',g=>{
+  const M='#5c80ad',Wh='#ffffff',D='#383838',B='#7f5a3d';
+  // rivestimento in marmo azzurro (4 cm)
+  rr(g,6.81,3.93,R,3.97,M,M,.1);rr(g,6.81,5.69,R,5.73,M,M,.1);
+  rr(g,6.81,3.93,6.85,3.98,M,M,.1);rr(g,6.81,4.68,6.85,5.73,M,M,.1);
+  rr(g,R-.04,3.93,R,4.50,M,M,.1);rr(g,R-.04,5.15,R,5.73,M,M,.1);
+  // porta
+  rr(g,6.74,4.52,6.78,5.22,B,'#333',.15);
+  // mobile lavabi 1,50 x 0,50 con due lavabi
+  rr(g,6.91,5.23,8.41,5.73,'#8c8c8c');rr(g,7.45,5.23,7.86,5.73,'#3a3a3a');
+  for(const x of [6.95,7.79]){rr(g,x,5.32,x+.58,5.60,Wh,'#555',.2);el(g,'ellipse',{cx:X(x+.29),cy:Z(5.46),rx:.2*K,ry:.12*K,fill:'#cfd3d6',stroke:'#777','stroke-width':.15})}
+  rr(g,6.71,5.53,6.91,5.73,'#c6ccc2');      // colonna 20x20
+  // bidet e wc 36 x 53
+  for(const [x,wc] of [[8.68,false],[9.24,true]]){rr(g,x,5.20,x+.36,5.73,Wh,'#555',.2);el(g,'ellipse',{cx:X(x+.18),cy:Z(5.45),rx:.13*K,ry:.17*K,fill:'#eef0f2',stroke:'#777','stroke-width':.15});if(wc)rr(g,x+.04,5.26,x+.32,5.63,'none','#999',.1)}
+  // lavatrice 0,70 x 0,65, doccia 0,80 x 0,70, mobiletto 0,35 x 0,40
+  rr(g,7.75,3.93,8.45,4.58,'#eceae6');el(g,'circle',{cx:X(8.10),cy:Z(4.25),r:.18*K,fill:'#9db5c4',stroke:'#444','stroke-width':.2});
+  rr(g,8.45,3.93,9.25,4.63,'#dfe9ef','#444',.3);el(g,'circle',{cx:X(8.85),cy:Z(4.28),r:.02*K,fill:'#444'});
+  rr(g,9.27,3.93,9.62,4.33,'#8c8c8c');
+  // termosifone
+  rr(g,R-.12,4.08,R-.01,4.48,'#eeeef2','#888',.15);
+  el(g,'text',{x:X(7.6),y:Z(4.85),class:'t'},'BAGNO');
+});
+layer('bagnom','Misure bagno',g=>{
+  [["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,70",7.75,4.30,8.45,4.30],["0,80",8.45,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+});
+layer('cucina','Cucina (basi, lavello)',g=>{
+  const X0=2.52;
+  rr(g,X0,6.43,X0+.62,9.13,'#dcd9c4');
+  for(const z of [7.03,7.93,8.53])el(g,'line',{x1:X(X0),y1:Z(z),x2:X(X0+.62),y2:Z(z),stroke:'#777','stroke-width':.2});
+  rr(g,X0+.10,7.20,X0+.50,7.80,'#1a1a1c','#000',.2);                       // lavello
+  el(g,'circle',{cx:X(X0+.065),cy:Z(7.50),r:.03*K,fill:'#444'});            // rubinetto
+  rr(g,X0+.60,7.97,X0+1.25,8.49,'#c8cdd1aa','#666',.2,{'stroke-dasharray':'1.2 .8'}); // sportello lavastoviglie aperto
+  el(g,'text',{x:X(X0+.1),y:Z(6.9),class:'t'},'basi');el(g,'text',{x:X(X0+.1),y:Z(8.2),class:'t'},'lavastov.');
+});
+layer('pensili','Pensili',g=>{
+  for(const [a,b] of [[6.43,7.03],[7.03,7.93],[7.93,8.53],[8.53,9.13]])rr(g,2.52,a,2.87,b-.01,'#6f625a55','#6f625a',.25,{'stroke-dasharray':'1.5 1'});
+});
+layer('colonne','Colonne, forni, frigo',g=>{
+  rr(g,2.52,5.83,4.97,6.43,'#dcd9c4');
+  for(const x of [3.17,3.77,4.37])el(g,'line',{x1:X(x),y1:Z(5.83),x2:X(x),y2:Z(6.43),stroke:'#777','stroke-width':.2});
+  rr(g,3.78,6.43,4.36,6.47,'#9a9ca0','#444',.2);                              // forni
+  rr(g,3.20,6.43,3.74,6.45,'#bbb','#777',.15);rr(g,4.40,6.43,4.94,6.45,'#bbb','#777',.15);
+  el(g,'text',{x:X(3.8),y:Z(6.15),class:'t'},'forni');el(g,'text',{x:X(4.5),y:Z(6.15),class:'t'},'frigo');
+});
+layer('penisola','Penisola',g=>{
+  g.setAttribute('transform',`translate(${-.20*K} 0)`);
+  rr(g,4.04,7.35,4.99,9.20,'#c9c4aa');
+  rr(g,4.64,7.35,4.99,9.20,'#d8c2b8','#777',.2);                              // vani aperti lato sedie
+  rr(g,4.115,7.505,4.63,8.335,'#111','#000',.2);for(let i=1;i<5;i++)el(g,'line',{x1:X(4.63),y1:Z(7.35+i*.37),x2:X(4.99),y2:Z(7.35+i*.37),stroke:'#777','stroke-width':.2});                                 // piano cottura
+  for(const [cx,cz] of [[4.27,7.71],[4.47,7.71],[4.27,8.13],[4.47,8.13]])el(g,'circle',{cx:X(cx),cy:Z(cz),r:.06*K,fill:'none',stroke:'#aaa','stroke-width':.2});
+  el(g,'text',{x:X(4.1),y:Z(9.1),class:'t'},'penisola');
+});
+layer('cucinam','Misure cucina e penisola',g=>{
+  [["2,70",2.80,6.43,2.80,9.13],["2,45",2.52,6.10,4.97,6.10],["1,85",4.10,7.35,4.10,9.20],["0,95",3.84,8.80,4.79,8.80]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+  [["passaggio 0,70",3.14,7.60,3.84,7.60],["porta 0,65",3.14,8.23,3.79,8.23]].forEach(q=>dimLine(g,[...q,'#0b6b2c']));
+});
+layer('tappeti','Tappeto living',g=>{rr(g,4.79,6.42,9.15,9.12,'#4a90e255','#2a5fa8',.25,{'stroke-dasharray':'1.5 1'})});
+layer('parete','Parete attrezzata',g=>{
+  const Rr=R,LW='#d9cdb2',DK='#57504a',RD='#7a2420';
+  rr(g,Rr-.45,5.85,Rr,6.45,LW);                         // colonna chiara
+  rr(g,Rr-.60,6.45,Rr,8.75,LW,'#333',.25,{'stroke-dasharray':'2 1'});   // base sospesa 60 cm                         // base
+  rr(g,Rr-.35,6.45,Rr,8.75,'none',DK,.3,{'stroke-dasharray':'1.5 1'});  // libreria alta
+  for(const z of [7.02,7.60,8.17])el(g,'line',{x1:X(Rr-.35),y1:Z(z),x2:X(Rr),y2:Z(z),stroke:DK,'stroke-width':.2,'stroke-dasharray':'1.5 1'});
+  rr(g,Rr-.30,7.65,Rr-.26,8.70,'#111','#000',.15);      // TV
+  rr(g,Rr-.45,8.75,Rr,9.35,RD);rr(g,Rr-.40,9.35,Rr,9.68,'#cfc6b8',DK,.2); // modulo bordeaux e vani
+  el(g,'text',{x:X(Rr-.55),y:Z(6.1),class:'t','text-anchor':'end'},'parete attrezzata');
+});
+layer('tavolo','Tavolo living',g=>{
+  rr(g,5.70,7.05,6.60,8.45,'#b9a98c','#555',.3);
+  const seat=(x,z)=>rr(g,x,z,x+.45,z+.45,'#ece3d0','#777',.2);
+  for(const z of [7.20,7.85]){seat(5.35,z);seat(6.50,z)}seat(5.93,6.70);seat(5.93,8.35);
+});
+layer('living','Salotto living (divano, tavolino)',g=>{
+  rr(g,7.30,6.70,8.20,8.80,'#ece3d0','#777',.3);rr(g,7.30,6.70,7.40,8.80,'#d9cfb8','#777',.2);
+  rr(g,7.40,6.70,8.20,6.80,'#d9cfb8','#777',.2);rr(g,7.40,8.70,8.20,8.80,'#d9cfb8','#777',.2);
+  rr(g,8.55,7.20,9.05,8.30,'#b9a98c','#555',.3);pianta(g,8.70,7.62);
+  el(g,'text',{x:X(7.4),y:Z(7.8),class:'t'},'divano');
+});
+layer('livingm','Misure living',g=>{
+  [["1,40",6.15,7.05,6.15,8.45],["0,90",5.70,7.20,6.60,7.20],["2,10",7.95,6.70,7.95,8.80],["0,90",7.30,8.55,8.20,8.55],["3,83",9.20,5.85,9.20,9.68],["1,10",8.39,7.20,8.39,8.30],["0,50",8.55,8.62,9.05,8.62],["0,35",8.20,8.46,8.55,8.46],["4,36",4.79,6.55,9.15,6.55],["2,70",4.95,6.42,4.95,9.12]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+});
+// impianti: punti sul muro con quote dall'angolo (2,52 ; 5,83) e dal pavimento
+const IC={
+  el:{sink:[['P/Cortesia',6.58,1.10,'P'],['P/Cortesia',8.83,1.10,'P'],['Fili LED',6.73,1.80,'L'],['P/LVST',7.68,.25,'P']],
+      col:[['P/Forno inf.',4.07,.25,'P'],['P/Frigo',4.67,.25,'P'],['P/Forno sup.',4.07,1.80,'P']]},
+  idr:{sink:[['Scarico',7.48,.44,'S'],['Acqua',7.38,.55,'A'],['Acqua',7.58,.55,'A']],col:[]}};
+const IK={P:'#e0245e',L:'#e6b800',S:'#6b6b73',A:'#1a73c8'};
+function puntiMuro(g,L,o=0){
+  const cm=v=>Math.round(v*100);
+  L.sink.forEach(([n,z,y,k],i)=>{
+    const xo=2.30-(i+o)*.16,d=z-5.83,ty=Z(5.83)+(Z(z)-Z(5.83))/2;
+    el(g,'line',{x1:X(2.52),y1:Z(z),x2:X(xo),y2:Z(z),stroke:'#999','stroke-width':.12});
+    dimLine(g,['',xo,5.83,xo,z,'#7a2a9e']);
+    el(g,'circle',{cx:X(2.52),cy:Z(z),r:.9,fill:IK[k],stroke:'#000','stroke-width':.15});
+    el(g,'text',{x:X(xo)-.6,y:ty,class:'t',fill:'#7a2a9e','text-anchor':'middle',transform:`rotate(-90 ${X(xo)-.6} ${ty})`},`${n} d${cm(d)} h${cm(y)}`);
+  });
+  L.col.forEach(([n,x,y,k],i)=>{
+    const zo=5.60-i*.16,d=x-2.52;
+    el(g,'line',{x1:X(x),y1:Z(5.83),x2:X(x),y2:Z(zo),stroke:'#999','stroke-width':.12});
+    dimLine(g,['',2.52,zo,x,zo,'#7a2a9e']);
+    el(g,'circle',{cx:X(x),cy:Z(5.83),r:.9,fill:IK[k],stroke:'#000','stroke-width':.15});
+    el(g,'text',{x:X((2.52+x)/2),y:Z(zo)-.6,class:'t',fill:'#7a2a9e','text-anchor':'middle'},`${n} d${cm(d)} h${cm(y)}`);
+  });
+}
+layer('impel','Impianti elettrici',g=>{
+  puntiMuro(g,IC.el);
+  // penisola: foro piano Elica 807 x 492 mm (manuale), uscita elettrica X e cavo (misure approssimative)
+  const t=el(g,'g',{transform:`translate(${-.20*K} 0)`});
+  rr(t,4.1265,7.5165,4.6185,8.3235,'none','#7a2a9e',.3,{'stroke-dasharray':'1.5 1'});
+  el(t,'text',{x:X(4.62)+1,y:Z(7.5165)-1,class:'t',fill:'#7a2a9e'},'foro 807 x 492 mm');
+  const xp=4.30-.20,zp=8.45;                    // X nella base, sotto il piano (indicativa)
+  const A=xp-2.52,B=zp-5.83;
+  el(g,'path',{d:`M${X(2.52)} ${Z(zp)}H${X(xp)}`,stroke:'#c00','stroke-width':.3,'stroke-dasharray':'2 1',fill:'none'});
+  el(g,'path',{d:`M${X(xp)} ${Z(5.83)}V${Z(zp)}`,stroke:'#c00','stroke-width':.3,'stroke-dasharray':'2 1',fill:'none'});
+  el(g,'path',{d:`M${X(xp)-1.4} ${Z(zp)-1.4}l2.8 2.8m0 -2.8l-2.8 2.8`,stroke:'#c00','stroke-width':.6});
+  el(g,'text',{x:X((2.52+xp)/2),y:Z(zp)-1,class:'t',fill:'#c00','text-anchor':'middle'},`A ≈ ${Math.round(A*100)} dal muro lavello`);
+  el(g,'text',{x:X(xp)+1,y:Z(7.0),class:'t',fill:'#c00'},`B ≈ ${Math.round(B*100)} dal muro colonne`);
+  el(g,'text',{x:X(xp)+1.5,y:Z(zp)+3,class:'t',fill:'#c00'},'X uscita elettrica (indicativa)');
+  // cavo indicativo dalla X alla presa P/Forno inf. (sotto il pavimento, percorso da definire)
+  el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(6.2)}H${X(4.07)}V${Z(5.83)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
+  el(g,'text',{x:X(xp)-1,y:Z(7.0),class:'t',fill:'#e0245e','text-anchor':'end'},'cavo 2,5 mm² (indicativo)');
+  el(g,'text',{x:X(-1.5),y:Z(11.2),class:'t'},'P=presa  L=fili LED  X=uscita elettrica penisola  (d=dall\'angolo, h=dal pavimento, cm)');
+});
+layer('impidr','Impianti idraulici',g=>{
+  puntiMuro(g,IC.idr,4);
+  el(g,'text',{x:X(-1.5),y:Z(11.2),class:'t'},'S=scarico  A=acqua  (d=dall\'angolo, h=dal pavimento, cm). Penisola: da fare.');
+});
+// ---- livelli dell'utente (disegno a mano sul lucido)
+const KEY='casina_lucidi_v1';
+let st={on:{},op:{},custom:[]};
+try{st.on.pavimenti=false;st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+function drawCustom(c){
+  const id='C_'+c.id;let g=document.getElementById('L_'+id);
+  if(!g){g=el(s,'g',{id:'L_'+id});LV[id]={g,nome:c.nome,custom:c}}
+  g.innerHTML='';
+  for(const l of c.linee)el(g,'polyline',{points:l.map(p=>p.map(v=>v).join(',')).map((_,i)=>X(l[i][0])+','+Z(l[i][1])).join(' '),fill:'none',stroke:c.col,'stroke-width':.5});
+}
+st.custom.forEach(drawCustom);
+// ---- pannello
+const pan=document.getElementById('pan');
+let attivo=null;
+function pannello(){
+  pan.innerHTML='<b>Livelli</b> (dal basso)<br>';
+  for(const k in LV){
+    const L=LV[k],r=el(pan,'div',{class:'r'});
+    const cb=el(r,'input',{type:'checkbox'});cb.checked=L.fisso||st.on[k]!==false;cb.disabled=!!L.fisso;
+    cb.onchange=()=>{st.on[k]=cb.checked;save();applica()};
+    el(r,'span',{},L.nome);
+    if(!L.fisso){const rg=el(r,'input',{type:'range',min:10,max:100,value:st.op[k]??100});rg.oninput=()=>{st.op[k]=+rg.value;save();applica()}}
+    if(L.custom){const b=el(r,'button',{},attivo==k?'✓':'✎');b.onclick=()=>{attivo=attivo==k?null:k;pannello();applica()}}
+  }
+  const add=el(pan,'button',{style:'margin-top:8px'},'+ Aggiungi livello');
+  add.onclick=()=>{const n=prompt('Nome del nuovo livello?');if(!n)return;
+    const c={id:Date.now(),nome:n,col:'#c0392b',linee:[]};st.custom.push(c);save();drawCustom(c);attivo='C_'+c.id;pannello();applica()};
+  el(pan,'div',{style:'font-size:12px;margin-top:6px;color:#555'},attivo?'Disegno: clic = punto, doppio clic = fine linea.':'Con ✎ disegni sul livello.');
+}
+function applica(){
+  for(const k in LV){const g=LV[k].g;g.style.display=(LV[k].fisso||st.on[k]!==false)?'':'none';g.style.opacity=(st.op[k]??100)/100}
+  document.getElementById('info').textContent=attivo?'Disegno su: '+LV[attivo].nome:'';
+}
+document.getElementById('mb').onclick=()=>pan.classList.toggle('open');
+let cur=[];
+s.addEventListener('click',e=>{
+  if(!attivo)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
+  const sn=v=>Math.round(v*20)/20;cur.push([sn(q.x/K-OX),sn(q.y/K-OZ)]);preview();
+});
+s.addEventListener('dblclick',()=>{if(!attivo)return;const c=LV[attivo].custom;if(cur.length>1){c.linee.push(cur);save()}cur=[];drawCustom(c);});
+function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[attivo].g,'polyline',{points:cur.map(p=>X(p[0])+','+Z(p[1])).join(' '),fill:'none',stroke:'#e67e22','stroke-width':.5})}
+if(new URLSearchParams(location.search).get('tutti')){for(const k in LV){st.on[k]=true}}
+pannello();applica();
+</script><script src="nav.js"></script>
+</body></html>
