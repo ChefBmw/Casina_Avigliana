@@ -193,7 +193,7 @@ function build(){
   }
   setLayer('cucina');
   { // cucina dal disegno del mobiliere, senza penisola (profondità e altezze stimate)
-    const F=[.80,.74,.65],TP=[.07,.07,.08],P=[.37,.34,.32],RR=[.50,.17,.12],K=[.17,.17,.18],D=[.55,.54,.49],X=2.52;
+    const AN=[.24,.23,.23],F=[.80,.74,.65],TP=[.07,.07,.08],P=[.37,.34,.32],RR=[.50,.17,.12],K=[.17,.17,.18],D=[.55,.54,.49],X=2.52;
     // basi sul muro della scala: 600 DX, 900, 600, 600 SX
     box(X,6.43,X+.58,9.13,0,.10,K); box(X,6.43,X+.60,9.13,.10,.86,F); box(X,6.43,X+.62,9.13,.86,.90,TP);
     for(const z of [7.03,7.93,8.53])box(X+.60,z-.005,X+.603,z+.005,.10,.86,D);
@@ -230,10 +230,10 @@ function build(){
     box(X+.60,7.97,X+1.25,8.49,.10,.12,[.78,.80,.82]); // porta lavastoviglie aperta 0,65
     setLayer('penisola');const ip0=data.length;
     // isola 1,80 x 1,00 (450+300+300+450+300), piano cottura
-    box(4.04,7.35,4.64,9.20,0,.86,F); box(4.64,7.35,4.67,9.20,.10,.86,RR);
+    box(4.04,7.35,4.64,9.20,0,.86,AN); box(4.64,7.35,4.67,9.20,.10,.86,RR);
     for(const y of [.10,.47,.84])box(4.64,7.35,4.99,9.20,y,y+.02,RR);
     box(4.64,7.35,4.97,9.20,0,.10,K);
-    for(let i=0;i<6;i++){const z=7.35+i*.37;box(4.64,Math.min(z,9.18),4.99,Math.min(z,9.18)+.02,.10,.86,[.20,.17,.16]);}
+    for(let i=0;i<6;i++){const z=7.35+i*.37;box(4.64,Math.min(z,9.18),4.99,Math.min(z,9.18)+.02,.10,.86,AN);}
     box(4.04,7.35,4.99,9.20,.86,.90,TP);
     box(4.115,7.505,4.63,8.335,.90,.903,K);
     for(let i=ip0;i<data.length;i+=6)data[i]-=.20; // passaggio 0,70
@@ -248,6 +248,12 @@ function build(){
     const w2=(x,y,c,d)=>{if(y>h)return;box(x-.04,5.83,x+.04,5.84,y-.04,y+.04,c);IMP3.push([d,2.52,y,5.83,x,y,5.83],['h '+Math.round(y*100),x,0,5.83,x,y,5.83])};
     w1(6.58,1.10,PR,'75');w1(8.83,1.10,PR,'300');w1(6.73,1.80,PY,'90');w1(7.68,.25,PR,'185');w1(7.48,.44,PG,'165');w1(7.38,.55,PB,'155');w1(7.58,.55,PB,'175');
     w2(4.07,.25,PR,'155');w2(4.67,.25,PR,'215');w2(4.07,1.80,PR,'155');
+    { // uscita elettrica penisola (indicativa) e cavo 2,5 mm2 verso la presa del forno
+      const PK=[.90,.45,.70],xp=4.10,zp=8.45;
+      box(xp-.04,zp-.04,xp+.04,zp+.04,0,1.00,PR);
+      box(xp-.01,6.20,xp+.01,zp,0,.012,PK); box(4.06,5.83,4.08,6.20,0,.012,PK);
+      IMP3.push(['A ~ 158 (indicativa)',2.52,.02,zp,xp,.02,zp],['B ~ 262 (indicativa)',xp,.02,5.83,xp,.02,zp]);
+    }
   }
   setLayer('parete');
   if(!CUT){ // parete attrezzata sul muro di fronte alla cucina (misure stimate)
