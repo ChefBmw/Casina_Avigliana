@@ -1,28 +1,55 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casina Avigliana</title>
+<title>Casina Avigliana - Home Sweet Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font:16px system-ui,sans-serif;background:#f3f1ec;color:#222}
-header{padding:28px 20px 8px;max-width:960px;margin:auto}
-h1{margin:0;font-size:28px}
-header p{margin:6px 0 0;color:#555}
-main{max-width:960px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-a.c{display:block;background:#fff;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 1px 5px #0002}
-a.c:hover{box-shadow:0 3px 12px #0004}
-a.c img{display:block;width:100%;height:170px;object-fit:cover;background:#ddd}
-a.c div{padding:10px 14px 14px}
-a.c b{display:block;font-size:17px;margin-bottom:4px}
-a.c span{color:#555;font-size:14px}
-footer{max-width:960px;margin:auto;padding:0 20px 30px;color:#777;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px system-ui,sans-serif;color:#3a2a2a;overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% 0%,#fff6f0 0%,#fbe9e4 45%,#f3dcd8 100%) fixed}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#hearts i{position:absolute;bottom:-40px;font-style:normal;color:#e0245e;opacity:0;animation:up linear infinite}
+@keyframes up{0%{transform:translateY(0) rotate(-10deg);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translateY(-110vh) rotate(12deg);opacity:0}}
+main{position:relative;z-index:1;max-width:760px;margin:auto;padding:112px 20px 60px;text-align:center}
+.frame{position:relative;margin:0 auto;max-width:680px;border:12px solid #fff;border-radius:28px;background:#fff;
+ box-shadow:0 18px 50px #8a2a4a40,0 2px 8px #0002}
+.frame img{display:block;width:100%;height:auto;border-radius:16px}
+.frame::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 60px #7a2a2a40;pointer-events:none}
+.heart{position:absolute;left:50%;top:-98px;width:120px;height:108px;margin-left:-60px;z-index:3;
+ filter:drop-shadow(0 6px 8px #a3153f66);animation:beat 1.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.12)}28%{transform:scale(1)}42%{transform:scale(1.08)}70%{transform:scale(1)}}
+h1{margin:34px 0 4px;font:400 clamp(46px,9vw,78px)/1.1 'Great Vibes',Georgia,'Times New Roman',serif;font-style:italic;color:#b3123f;text-shadow:0 2px 0 #fff,0 6px 18px #e0245e40}
+.div{display:flex;align-items:center;justify-content:center;gap:12px;color:#e0245e;margin:0 0 30px}
+.div b{display:block;width:90px;height:2px;background:linear-gradient(90deg,transparent,#e0245e,transparent)}
+nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+nav a{display:inline-block;padding:13px 22px;border-radius:30px;background:#ffffffee;color:#8c1238;text-decoration:none;font-weight:600;
+ border:1px solid #f1c6d0;box-shadow:0 3px 10px #a3153f22;transition:transform .15s,box-shadow .15s}
+nav a:hover{transform:translateY(-3px);box-shadow:0 8px 18px #a3153f44}
+nav a small{display:block;font-weight:normal;font-size:12px;color:#b36b00}
+@media (prefers-reduced-motion:reduce){.heart,#hearts i{animation:none}#hearts{display:none}}
 </style></head><body>
-<header style="display:flex;align-items:center;justify-content:space-between;gap:16px"><div><h1>Casina Avigliana</h1><p>Progetto dell'appartamento: piantina, 3D, impianti.</p></div>
-<div style="text-align:center;color:#c2185b"><svg viewBox="-1 -1 34 31" width="130" height="118" style="display:block;margin:auto"><defs><clipPath id="cuor"><path d="M16 28C16 28 2 18 2 9C2 4 6 1 10 1C13 1 15 3 16 5C17 3 19 1 22 1C26 1 30 4 30 9C30 18 16 28 16 28Z"/></clipPath></defs><image href="cuore.jpg" x="0" y="0" width="32" height="29" preserveAspectRatio="xMidYMid slice" clip-path="url(#cuor)"/><path d="M16 28C16 28 2 18 2 9C2 4 6 1 10 1C13 1 15 3 16 5C17 3 19 1 22 1C26 1 30 4 30 9C30 18 16 28 16 28Z" fill="none" stroke="#e0245e" stroke-width="1.2"/></svg><span style="font:italic 18px Georgia,serif">Love Forever</span></div></header>
+<div id="hearts"></div>
 <main>
-<a class="c" href="piantina.html"><img src="img_piantina.jpg" alt=""><div><b>Piantina millimetrata</b><span>Scala 1:50. Carta millimetrata con i lucidi sopra: muri, mobili, impianti, misure. Puoi aggiungere un livello tuo.</span></div></a>
-<a class="c" href="piantina.html?tutti=1"><img src="img_tutto.jpg" alt=""><div><b>Tutto insieme</b><span>La piantina con tutti i livelli accesi.</span></div></a>
-<a class="c" href="3d.html"><img src="img_3d.jpg" alt=""><div><b>Modello 3D</b><span>Giralo e ingrandisci. Livelli e misure con il menu ☰.</span></div></a>
-<a class="c" href="impianti.html"><img src="img_impianti.jpg" alt=""><div><b>Impianti cucina</b><span>Prese, scarico e acqua, con le quote dall'angolo e dal pavimento.</span></div></a>
-<a class="c" href="foto.html"><img src="foto-riferimento/render_cucina_con_penisola.jpg" alt=""><div><b>Foto di riferimento</b><span>Render della cucina e della penisola, parete attrezzata.</span></div></a>
+<div class="frame">
+<svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c8a"/><stop offset="1" stop-color="#c2185b"/></linearGradient><radialGradient id="h" cx=".3" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<path d="M16 28C16 28 2 18 2 9C2 4 6 1 10 1C13 1 15 3 16 5C17 3 19 1 22 1C26 1 30 4 30 9C30 18 16 28 16 28Z" fill="url(#g)" stroke="#a3153f" stroke-width=".6"/>
+<path d="M16 28C16 28 2 18 2 9C2 4 6 1 10 1C13 1 15 3 16 5C17 3 19 1 22 1C26 1 30 4 30 9C30 18 16 28 16 28Z" fill="url(#h)"/></svg>
+<img src="home_foto.jpg" alt="Love Forever">
+</div>
+<h1>Home Sweet Home</h1>
+<div class="div"><b></b>♥<b></b></div>
+<nav>
+<a href="piantina.html">Piantina Millimetrata</a>
+<a href="piantina.html?tutti=1">Tutto insieme</a>
+<a href="3d.html">Modello 3D</a>
+<a href="impianti.html">Impianti Elettrici</a>
+<a href="idraulici.html">Impianti Idraulici<small>Under Construction</small></a>
+<a href="foto.html">Foto Riferimento</a>
+</nav>
 </main>
-<footer>Misure di mobili, spessori e porte sono stimate dove non indicato.</footer>
-<script src="nav.js"></script>
+<script>
+(function(){const h=document.getElementById('hearts');
+for(let i=0;i<16;i++){const e=document.createElement('i');e.textContent='♥';
+ e.style.left=(Math.random()*96)+'%';e.style.fontSize=(12+Math.random()*22)+'px';
+ e.style.animationDuration=(9+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*16)+'s';h.appendChild(e)}})();
+</script>
 </body></html>
