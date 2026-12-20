@@ -4,8 +4,11 @@
 body{margin:0;font:14px system-ui,sans-serif;background:#e9e6df;color:#222}
 #top{position:fixed;left:0;right:0;top:0;height:44px;background:#fff;border-bottom:1px solid #ccc;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
 #top button{font-size:20px;padding:2px 10px}
-#pan{position:fixed;left:10px;top:52px;width:250px;max-height:80vh;overflow:auto;background:#fffe;border:1px solid #bbb;border-radius:6px;padding:8px;display:none;z-index:4}
-#pan.open{display:block}
+#pan{position:fixed;left:0;top:44px;bottom:0;width:270px;box-sizing:border-box;overflow:auto;background:#fffe;border-right:1px solid #bbb;padding:8px;display:none;z-index:4}
+body.po #pan{display:block}
+@media(min-width:800px){body.po #wrap{left:270px}#pan{background:#fff}}
+#pan details{margin:6px 0}#pan summary{cursor:pointer;font-weight:bold}
+#pan .pf button{margin:2px 2px 0 0;padding:4px 8px}
 #pan label{display:block;margin:3px 0}
 #pan .r{display:flex;gap:6px;align-items:center}
 #pan input[type=range]{width:70px}
@@ -262,8 +265,10 @@ layer('impidr','Impianti idraulici',g=>{
 // ---- livelli dell'utente (disegno a mano sul lucido)
 const KEY='casina_lucidi_v1';
 let st={on:{},op:{},custom:[]};
-try{st.on.pavimenti=false;st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let nuovo=true;
+try{const v=localStorage.getItem(KEY);if(v){nuovo=false;st=Object.assign(st,JSON.parse(v))}}catch(e){}
+let salvato=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(salvato?Object.assign({},st,{on:salvato.on,op:salvato.op}):st))}catch(e){}};
 function drawCustom(c){
   const id='C_'+c.id;let g=document.getElementById('L_'+id);
   if(!g){g=el(s,'g',{id:'L_'+id});LV[id]={g,nome:c.nome,custom:c}}
@@ -274,17 +279,33 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint']],['Arredi',['mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
+const PF={
+  'Solo muri':['muri','murint'],
+  'Arredi':['gres','muri','murint','mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
+  'Impianti':['muri','murint','cucina','pensili','colonne','penisola','impel','impidr'],
+  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti')};
+function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}
+function riga(p,k){
+  const L=LV[k],r=el(p,'div',{class:'r'});
+  const cb=el(r,'input',{type:'checkbox'});cb.checked=L.fisso||st.on[k]!==false;cb.disabled=!!L.fisso;
+  cb.onchange=()=>{st.on[k]=cb.checked;save();applica()};
+  el(r,'span',{},L.nome);
+  if(!L.fisso){const rg=el(r,'input',{type:'range',min:10,max:100,value:st.op[k]??100});rg.oninput=()=>{st.op[k]=+rg.value;save();applica()}}
+  if(L.custom){const b=el(r,'button',{},attivo==k?'✓':'✎');b.onclick=()=>{attivo=attivo==k?null:k;pannello();applica()}}
+}
 function pannello(){
-  pan.innerHTML='<b>Livelli</b> (dal basso)<br>';
-  for(const k in LV){
-    const L=LV[k],r=el(pan,'div',{class:'r'});
-    const cb=el(r,'input',{type:'checkbox'});cb.checked=L.fisso||st.on[k]!==false;cb.disabled=!!L.fisso;
-    cb.onchange=()=>{st.on[k]=cb.checked;save();applica()};
-    el(r,'span',{},L.nome);
-    if(!L.fisso){const rg=el(r,'input',{type:'range',min:10,max:100,value:st.op[k]??100});rg.oninput=()=>{st.op[k]=+rg.value;save();applica()}}
-    if(L.custom){const b=el(r,'button',{},attivo==k?'✓':'✎');b.onclick=()=>{attivo=attivo==k?null:k;pannello();applica()}}
+  pan.innerHTML='';
+  const pf=el(pan,'div',{class:'pf'});
+  for(const n in PF){el(pf,'button',{},n).onclick=()=>profilo(n)}
+  el(pf,'button',{},'Ripristina vista').onclick=()=>{st.on={pavimenti:false};st.op={};profilo('Arredi');document.getElementById('wrap').scrollTo(0,0)};
+  for(const [nome,ks] of GR){
+    const d=el(pan,'details',{open:''});el(d,'summary',{},nome);
+    ks.forEach(k=>riga(d,k));
   }
-  const add=el(pan,'button',{style:'margin-top:8px'},'+ Aggiungi livello');
+  const dc=el(pan,'details',{open:''});el(dc,'summary',{},'Lucidi personali');
+  for(const k in LV)if(LV[k].custom)riga(dc,k);
+  const add=el(dc,'button',{style:'margin-top:8px'},'+ Aggiungi livello');
   add.onclick=()=>{const n=prompt('Nome del nuovo livello?');if(!n)return;
     const c={id:Date.now(),nome:n,col:'#c0392b',linee:[]};st.custom.push(c);save();drawCustom(c);attivo='C_'+c.id;pannello();applica()};
   el(pan,'div',{style:'font-size:12px;margin-top:6px;color:#555'},attivo?'Disegno: clic = punto, doppio clic = fine linea.':'Con ✎ disegni sul livello.');
@@ -293,7 +314,8 @@ function applica(){
   for(const k in LV){const g=LV[k].g;g.style.display=(LV[k].fisso||st.on[k]!==false)?'':'none';g.style.opacity=(st.op[k]??100)/100}
   document.getElementById('info').textContent=attivo?'Disegno su: '+LV[attivo].nome:'';
 }
-document.getElementById('mb').onclick=()=>pan.classList.toggle('open');
+document.getElementById('mb').onclick=()=>document.body.classList.toggle('po');
+if(innerWidth>=800)document.body.classList.add('po');
 let cur=[];
 s.addEventListener('click',e=>{
   if(!attivo)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
@@ -301,7 +323,8 @@ s.addEventListener('click',e=>{
 });
 s.addEventListener('dblclick',()=>{if(!attivo)return;const c=LV[attivo].custom;if(cur.length>1){c.linee.push(cur);save()}cur=[];drawCustom(c);});
 function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[attivo].g,'polyline',{points:cur.map(p=>X(p[0])+','+Z(p[1])).join(' '),fill:'none',stroke:'#e67e22','stroke-width':.5})}
-if(new URLSearchParams(location.search).get('tutti')){for(const k in LV){st.on[k]=true}}
+if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].custom)st.on[k]=PF['Arredi'].includes(k)}
+if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=k!='pavimenti'}
 pannello();applica();
 </script><script src="nav.js"></script>
 </body></html>
