@@ -11,14 +11,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;background:#fff;color:#222;cursor:pointer}
 #tabs{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:5}
 #tabs button.on{background:#222;color:#fff}
-#imp{position:fixed;inset:0;top:52px;overflow:auto;background:#fff;display:none;padding:8px}
-#imp svg{width:100%;min-width:760px;height:auto}
 #lvp{position:fixed;left:240px;top:52px;background:#fff;border:1px solid #999;border-radius:8px;padding:8px 12px;display:none;z-index:6;max-height:70vh;overflow:auto}
 #lvp label{display:block;padding:3px 0;cursor:pointer}
 #nota{position:fixed;left:10px;bottom:8px;right:10px;font-size:12px}
 </style></head><body>
-<div id="tabs"><button id="hb" aria-label="Menu">☰</button><button id="t3" class="on">3D</button><button id="ti">Impianti</button></div>
-<div id="imp"></div>
+<div id="tabs"><button id="hb" aria-label="Menu">☰</button></div>
 <canvas id="c"></canvas>
 <div id="bar"><button id="alt">Muri interi</button><button id="top">Vista dall'alto</button><button id="res">Vista iniziale</button><button id="mis">Misure mobili</button><div id="pf"><button data-p="Solo muri">Solo muri</button><button data-p="Arredi">Arredi</button><button data-p="Impianti">Impianti</button><button data-p="Tutto">Tutto</button></div><button id="lv">Livelli</button><button id="mc">Misure camere</button></div>
 <div id="lvp"></div>
@@ -420,144 +417,5 @@ function profilo(n){LAYERS.forEach(([k])=>ON[k]=PF[n].includes(k));showRoom=show
 document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>profilo(b.dataset.p));
 onresize=draw;reset();profilo('Arredi');
 
-const IM={mobili:0,prese:1,acqua:1,led:1,quote:1};
-const IMN=[['mobili','Mobili'],['prese','Prese'],['acqua','Acqua'],['led','LED'],['quote','Quote']];
-function drawImp(){
-  const S=150,fy=560,L1=3.30,L2=2.60,x1=200,x2=x1+L1*S+120,Hw=3.0;
-  const Y=h=>fy-h*S;
-  let o='<svg viewBox="0 0 1340 730" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 Z" fill="#222"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#888"/></marker></defs>';
-  // posizione lungo la parete: m=1 angolo a destra (distanza d dall'angolo), m=0 angolo a sinistra
-  const X=(ox,L,d,m)=>m?ox+(L-d)*S:ox+d*S;
-  const R_=(ox,L,m,a,b,h1,h2,fill,txt)=>{if(!IM.mobili)return;const xa=X(ox,L,m?b:a,m),xb=X(ox,L,m?a:b,m);
-    o+='<rect x="'+xa+'" y="'+Y(h2)+'" width="'+(xb-xa)+'" height="'+((h2-h1)*S)+'" fill="'+fill+'" stroke="#888"/>';
-    if(txt)o+='<text x="'+((xa+xb)/2)+'" y="'+(Y(h2)+((h2-h1)*S)/2+4)+'" text-anchor="middle" font-size="11" fill="#555">'+txt+'</text>'};
-  const wall=(ox,L,m,title)=>{
-    const cx=m?ox+L*S:ox,g=m?-1:1;
-    if(IM.mobili){
-      o+='<rect x="'+ox+'" y="'+Y(Hw)+'" width="'+(L*S)+'" height="'+(Hw*S)+'" fill="#faf8f3" stroke="#222" stroke-width="2"/>';
-      o+='<line x1="'+ox+'" y1="'+Y(2.9)+'" x2="'+(ox+L*S)+'" y2="'+Y(2.9)+'" stroke="#999" stroke-dasharray="5 4"/><text x="'+(m?ox+4:ox+L*S-4)+'" y="'+(Y(2.9)-4)+'" text-anchor="'+(m?'start':'end')+'" font-size="11" fill="#777">soffitto modello 2,90</text>';
-    }
-    o+='<line x1="'+(ox-10)+'" y1="'+fy+'" x2="'+(ox+L*S+10)+'" y2="'+fy+'" stroke="#222" stroke-width="2.5"/>';
-    o+='<text x="'+ox+'" y="'+(Y(Hw)-30)+'" font-size="16" font-weight="bold" fill="#222">'+title+'</text>';
-    o+='<line x1="'+cx+'" y1="'+Y(Hw)+'" x2="'+cx+'" y2="'+fy+'" stroke="#222" stroke-width="3"/>';
-    const hy=Y(Hw)+24;
-    o+='<rect x="'+(cx-(m?10:0))+'" y="'+(hy-5)+'" width="10" height="10" fill="#888"/>';
-    o+='<line x1="'+(cx+g*16)+'" y1="'+hy+'" x2="'+(cx+g*150)+'" y2="'+hy+'" stroke="#888" stroke-width="1.5" marker-end="url(#arg)"/>';
-    o+='<text x="'+(cx+g*20)+'" y="'+(hy-8)+'" text-anchor="'+(m?'end':'start')+'" font-size="15" fill="#222">'+(m?'Misure da dx verso sx':'Misure da sx verso dx')+'</text>';
-  };
-  const Q=[];
-  const pt=(ox,L,m,d,h,lab,kind,lf,ex=0)=>{if(!IM[{s:'prese',w:'acqua',l:'led'}[kind]])return;const x=X(ox,L,d,m),y=Y(h),a=m?-1:1;
-    Q.push({ox,L,m,d,h,lab,kind,x,y,ex});
-    const ln=(x1,y1,x2,y2,ex_)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#222" stroke-width="1"'+(ex_||'')+'/>';
-    o+=ln(x+a*44,y,x-a*10,y);
-    if(kind=='s')o+='<rect x="'+(m?x-26:x)+'" y="'+(y-14)+'" width="26" height="14" rx="2" fill="#ff3a6a" stroke="#c4224a"/>';
-    if(kind=='w'&&lab=='Acqua')o+='<circle cx="'+x+'" cy="'+(y-3)+'" r="4" fill="#fff" stroke="#222"/>'+ln(x,y-7,x,y-18);
-    if(kind=='w'&&lab!='Acqua')o+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#bfe3f7" stroke="#222"/>'+ln(x-14,y,x+14,y)+ln(x,y-14,x,y+14);
-    if(kind=='l')o+='<path d="M'+(x-8)+' '+(y-9)+' L'+x+' '+y+' L'+(x+8)+' '+(y-9)+'" fill="none" stroke="#222" stroke-width="1.5"/>'+ln(x,y-24,x,y-14,' stroke-dasharray="6 4"')+ln(x,y+4,x,y+16,' stroke-dasharray="6 4"')};
-  const quotes=()=>{if(!IM.quote)return;
-    const ar=(x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#222" stroke-width="1.2" marker-start="url(#ar)" marker-end="url(#ar)"/>';
-    for(const q of Q){const xc=X(q.ox,q.L,0,q.m),yd=q.y-(q.kind=='s'?30:q.kind=='l'?40:28)-q.ex,len=Math.abs(xc-q.x),nm=q.lab,cm=Math.round(q.d*100)+' cm';
-      o+='<line x1="'+q.x+'" y1="'+(q.y)+'" x2="'+q.x+'" y2="'+(yd-6)+'" stroke="#222" stroke-width="1"/>';
-      o+=ar(xc,yd,q.x,yd);
-      const mx=(xc+q.x)/2;
-      if(len<125)o+='<text x="'+mx+'" y="'+(yd-19)+'" text-anchor="middle" font-size="13" fill="#222">'+cm+'</text><text x="'+mx+'" y="'+(yd-5)+'" text-anchor="middle" font-size="13" fill="#222">'+nm+'</text>';
-      else o+='<text x="'+mx+'" y="'+(yd-5)+'" text-anchor="middle" font-size="13" fill="#222">'+cm+' '+nm+'</text>'}
-    const walls=[...new Set(Q.map(q=>q.ox))];
-    for(const ox of walls){const g=Q.filter(q=>q.ox==ox),m=g[0].m,L=g[0].L,a=m?-1:1;
-      const hs=[...new Set(g.map(q=>q.h))].sort((p,r)=>p-r);
-      hs.forEach((hh,k)=>{const vx=m?ox-24-k*32:ox+L*S+24+k*32,yy=Y(hh);
-        const far=g.filter(q=>q.h==hh).map(q=>q.x+a*44);
-        const ex=m?Math.min(...far):Math.max(...far);
-        o+='<line x1="'+ex+'" y1="'+yy+'" x2="'+(vx+(m?-6:6))+'" y2="'+yy+'" stroke="#222" stroke-width="1"/>';
-        o+=ar(vx,fy,vx,yy);
-        o+='<text transform="translate('+(vx-6)+' '+((fy+yy)/2)+') rotate(-90)" text-anchor="middle" font-size="13" fill="#222">'+((hh==.44||hh==.55)?'≈ ':'')+Math.round(hh*100)+' cm</text>'})}
-  };
-  const dims=(ox,L,m,offs)=>{if(!IM.quote)return;offs.forEach((d,i)=>{const y=fy+26+i*17,xa=X(ox,L,0,m),xb=X(ox,L,d,m);
-    o+='<line x1="'+xa+'" y1="'+y+'" x2="'+xb+'" y2="'+y+'" stroke="#222"/><line x1="'+xa+'" y1="'+(y-4)+'" x2="'+xa+'" y2="'+(y+4)+'" stroke="#222"/><line x1="'+xb+'" y1="'+(y-4)+'" x2="'+xb+'" y2="'+(y+4)+'" stroke="#222"/>';
-    o+='<text x="'+((xa+xb)/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="11" fill="#222">'+Math.round(d*100)+' cm</text>'})};
-  // parete lavandino: angolo a destra
-  wall(x1,L1,1,'Parete lavandino');
-  R_(x1,L1,1,0,.60,0,2.20,'#e3dfd6','colonne');
-  R_(x1,L1,1,.60,L1,0,.90,'#eceae4','basi');
-  R_(x1,L1,1,.60,L1,1.45,2.20,'#e3dfd6','pensili');
-  R_(x1,L1,1,2.14,2.66,.10,.82,'#d6dadd','lavastov.');
-  pt(x1,L1,1,.75,1.10,'P/Cortesia','s',1,0);pt(x1,L1,1,3.00,1.10,'P/Cortesia','s',0,56);pt(x1,L1,1,.90,1.80,'Fili LED','l',1);
-  pt(x1,L1,1,1.85,.25,'P/LVST','s',1);pt(x1,L1,1,1.65,.44,'Scarico','w',0,0);pt(x1,L1,1,1.55,.55,'Acqua','w',0,0);pt(x1,L1,1,1.75,.55,'Acqua','w',1,20);
-  // parete colonne: angolo a sinistra
-  wall(x2,L2,0,'Parete colonne');
-  R_(x2,L2,0,0,.65,0,2.20,'#e3dfd6','angolo');R_(x2,L2,0,.65,1.25,0,2.20,'#e3dfd6','dispensa');
-  R_(x2,L2,0,1.25,1.85,0,2.20,'#e3dfd6','');R_(x2,L2,0,1.85,2.45,0,2.20,'#e3dfd6','frigo');
-  R_(x2,L2,0,1.30,1.80,.75,1.33,'#bfc5ca','forno inf.');R_(x2,L2,0,1.30,1.80,1.40,1.82,'#bfc5ca','forno sup.');
-  pt(x2,L2,0,1.55,.25,'P/Forno inf.','s',1);pt(x2,L2,0,2.15,.25,'P/Frigo','s',0,24);pt(x2,L2,0,1.55,1.80,'P/Forno sup.','s',1);
-  quotes();
-  o+='<text x="60" y="715" font-size="12" fill="#555">Quote in cm. h = altezza da terra. Distanze dall\'angolo tra le due pareti. Dal disegno del mobiliere (rif. Putero). Altezze acqua e scarico stimate dalla scala del disegno (non quotate). Mobili stimati.</text>';
-  const pan='<div id="imlv" style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 4px 10px;font-size:14px">'+IMN.map(([k,t])=>'<label style="cursor:pointer"><input type="checkbox" data-k="'+k+'"'+(IM[k]?' checked':'')+'> '+t+'</label>').join('')+'</div>';
-  const im=document.getElementById('imp');
-  im.innerHTML=pan+cornerSvg()+o+'</svg>';
-  im.onchange=e=>{if(e.target.dataset&&e.target.dataset.k){IM[e.target.dataset.k]=e.target.checked?1:0;drawImp()}};
-}
-function cornerSvg(){
-  const S=170,cx=560,y0=590,c=.866,sn=.5;
-  const P=(x,y,z)=>{const dx=x-2.52,dz=z-5.83;return [cx+(dx-dz)*c*S, y0-y*S+(dx+dz)*sn*S]};
-  const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  let o='<svg viewBox="0 0 1100 1120" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">';
-  o+='<text x="40" y="40" font-size="16" font-weight="bold" fill="#222">Vista d\'angolo (prospettiva)</text>';
-  const HW=3.05,LA=9.13,LB=5.12;
-  // pareti
-  o+='<polygon points="'+pt([P(2.52,0,5.83),P(2.52,0,LA),P(2.52,HW,LA),P(2.52,HW,5.83)])+'" fill="#faf8f3" stroke="#222" stroke-width="2"/>';
-  o+='<polygon points="'+pt([P(2.52,0,5.83),P(LB,0,5.83),P(LB,HW,5.83),P(2.52,HW,5.83)])+'" fill="#f3f0e8" stroke="#222" stroke-width="2"/>';
-  o+='<polygon points="'+pt([P(2.52,2.9,5.83),P(2.52,2.9,LA)])+'" fill="none" stroke="#999"/>';
-  o+='<polyline points="'+pt([P(2.52,2.9,LA),P(2.52,2.9,5.83),P(LB,2.9,5.83)])+'" fill="none" stroke="#999" stroke-dasharray="5 4"/>';
-  o+='<polyline points="'+pt([P(2.52,0,LA),P(2.52,0,5.83),P(LB,0,5.83)])+'" fill="none" stroke="#222" stroke-width="3"/>';
-  // mobili (trasparenti)
-  const box=(x1,x2,z1,z2,y1,y2,f,lab)=>{
-    o+='<polygon points="'+pt([P(x1,y2,z1),P(x2,y2,z1),P(x2,y2,z2),P(x1,y2,z2)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
-    o+='<polygon points="'+pt([P(x2,y1,z1),P(x2,y1,z2),P(x2,y2,z2),P(x2,y2,z1)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
-    o+='<polygon points="'+pt([P(x1,y1,z2),P(x2,y1,z2),P(x2,y2,z2),P(x1,y2,z2)])+'" fill="'+f+'" fill-opacity=".45" stroke="#777"/>';
-    if(lab){const q=P((x1+x2)/2,(y1+y2)/2,z2);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#444">'+lab+'</text>'}
-  };
-  const rA=(z1,z2,y1,y2,f,t)=>{if(!IM.mobili)return;o+='<polygon points="'+pt([P(2.52,y1,z1),P(2.52,y1,z2),P(2.52,y2,z2),P(2.52,y2,z1)])+'" fill="'+f+'" stroke="#888"/>';if(t){const q=P(2.52,(y1+y2)/2,(z1+z2)/2);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#555">'+t+'</text>'}};
-  const rB=(x1,x2,y1,y2,f,t)=>{if(!IM.mobili)return;o+='<polygon points="'+pt([P(x1,y1,5.83),P(x2,y1,5.83),P(x2,y2,5.83),P(x1,y2,5.83)])+'" fill="'+f+'" stroke="#888"/>';if(t){const q=P((x1+x2)/2,(y1+y2)/2,5.83);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#555">'+t+'</text>'}};
-  rA(5.83,6.43,0,2.20,'#e3dfd6','');rA(6.43,9.13,0,.90,'#eceae4','basi');rA(6.43,9.13,1.45,2.20,'#e3dfd6','pensili');rA(7.97,8.49,.10,.82,'#d6dadd','lavastov.');
-  rB(2.52,3.17,0,2.20,'#e3dfd6','angolo');rB(3.17,3.77,0,2.20,'#e3dfd6','dispensa');rB(3.77,4.37,0,2.20,'#e3dfd6','');rB(4.37,4.97,0,2.20,'#e3dfd6','frigo');
-  rB(3.82,4.32,.75,1.33,'#bfc5ca','forno inf.');rB(3.82,4.32,1.40,1.82,'#bfc5ca','forno sup.');
-  // punti
-  const lab=(q,t,col,lf,dy=0)=>'<text x="'+(lf?q[0]-14:q[0]+14)+'" y="'+(q[1]+4+dy)+'"'+(lf?' text-anchor="end"':'')+' font-size="12" font-weight="bold" fill="'+col+'">'+t+'</text>';
-  const sock=(x,h,z,t,lf)=>{if(!IM.prese)return;const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#c25b00" stroke-dasharray="3 3"/><rect x="'+(q[0]-6)+'" y="'+(q[1]-8)+'" width="12" height="16" rx="2" fill="#e0245e" stroke="#7a0f33"/>'+lab(q,t+' · '+Math.round(h*100),'#8a3d00',lf)};
-  const wat=(x,h,z,t,lf,dy=0)=>{if(!IM.acqua)return;const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#1a6fb5" stroke-dasharray="3 3"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="#bfe3f7" stroke="#1a6fb5" stroke-width="2"/>'+lab(q,t+' · '+Math.round(h*100),'#1a6fb5',lf,dy)};
-  const led=(x,h,z,t,lf)=>{if(!IM.led)return;const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#a88a00" stroke-dasharray="3 3"/><path d="M'+(q[0]-9)+' '+q[1]+' L'+q[0]+' '+(q[1]-8)+' L'+(q[0]+9)+' '+q[1]+' L'+q[0]+' '+(q[1]+8)+' Z" fill="#ffe766" stroke="#a88a00" stroke-width="2"/>'+lab(q,t+' · '+Math.round(h*100),'#7a6200',lf)};
-  sock(2.52,1.10,6.58,'P/Cortesia',1);sock(2.52,1.10,8.83,'P/Cortesia',1);led(2.52,1.80,6.73,'Fili LED',1);
-  sock(2.52,.25,7.68,'P/LVST',1);wat(2.52,.44,7.48,'Scarico',1,16);wat(2.52,.55,7.38,'Acqua',0);wat(2.52,.55,7.58,'Acqua',1,-6);
-  sock(4.07,.25,5.83,'P/Forno inf.');sock(4.67,.25,5.83,'P/Frigo');sock(4.07,1.80,5.83,'P/Forno sup.');
-  // quote dall'angolo: linee sul muro, partono dall'angolo e arrivano sopra il punto
-  if(IM.quote){
-    const dl=(p1,p2,e,t)=>{const f=P(...p1),g=P(...p2),q=P(...e),m=[(f[0]+g[0])/2,(f[1]+g[1])/2];
-      o+='<line x1="'+q[0]+'" y1="'+q[1]+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#999" stroke-dasharray="2 3"/>';
-      o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#222" stroke-width="1.5"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="3" fill="#222"/><circle cx="'+g[0]+'" cy="'+g[1]+'" r="3" fill="#222"/>';
-      o+='<text x="'+m[0]+'" y="'+(m[1]-5)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">'+t+' cm</text>'};
-    // [z, altezza punto, altezza linea, cm]
-    [[6.58,1.10,1.20,75],[8.83,1.10,1.55,300],[6.73,1.80,1.95,90],[7.68,.25,.35,185],[7.48,.44,.54,165],[7.38,.55,.68,155],[7.58,.55,.90,175]]
-      .forEach(([z,y,yd,d])=>dl([2.52,yd,5.83],[2.52,yd,z],[2.52,y,z],d));
-    [[4.07,1.80,1.95,155],[4.07,.25,.35,155],[4.67,.25,.65,215]]
-      .forEach(([x,y,yd,d])=>dl([2.52,yd,5.83],[x,yd,5.83],[x,y,5.83],d));
-    // altezze dal pavimento: linea sul muro dal pavimento al punto
-    const hl=(x,z,y,f,side)=>{const f0=P(x,0,z),g=P(x,y,z),m=[f0[0]+(g[0]-f0[0])*f,f0[1]+(g[1]-f0[1])*f];
-      o+='<line x1="'+f0[0]+'" y1="'+f0[1]+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#222" stroke-width="1.5"/><circle cx="'+f0[0]+'" cy="'+f0[1]+'" r="3" fill="#222"/><circle cx="'+g[0]+'" cy="'+g[1]+'" r="3" fill="#222"/>';
-      o+='<text x="'+(m[0]+side*6)+'" y="'+(m[1]+4)+'"'+(side<0?' text-anchor="end"':'')+' font-size="12" font-weight="bold" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">h '+Math.round(y*100)+' cm</text>'};
-    [[6.58,1.10,.12,1],[8.83,1.10,.5,1],[6.73,1.80,.3,-1],[7.68,.25,.3,-1],[7.48,.44,.25,1],[7.38,.55,.8,1],[7.58,.55,.85,-1]].forEach(([z,y,f,sd])=>hl(2.52,z,y,f,sd));
-    [[4.07,1.80,.4,1],[4.07,.25,.5,1],[4.67,.25,.5,1]].forEach(([x,y,f,sd])=>hl(x,5.83,y,f,sd));
-  }
-  o+='<text x="40" y="1100" font-size="12" fill="#555">Quote in cm. Altezze da terra (h). Distanze dall\'angolo. Mobili stimati.</text>';
-  return o+'</svg>';
-}
-function tab(i){
-  const on=i==='i';
-  document.getElementById('imp').style.display=on?'block':'none';
-  for(const id of ['c','lab','nota','hb'])document.getElementById(id).style.display=on?'none':'block';
-  if(on){document.getElementById('bar').classList.remove('open');document.getElementById('lvp').style.display='none'}
-  document.getElementById('ti').classList.toggle('on',on);document.getElementById('t3').classList.toggle('on',!on);
-  if(on)drawImp();else draw()
-}
-document.getElementById('t3').onclick=()=>tab('3');document.getElementById('ti').onclick=()=>tab('i');
 </script><script src="nav.js"></script>
 </body></html>
