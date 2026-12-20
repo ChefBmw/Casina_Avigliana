@@ -193,7 +193,7 @@ function build(){
   }
   setLayer('cucina');
   { // cucina dal disegno del mobiliere, senza penisola (profondità e altezze stimate)
-    const F=[.86,.85,.77],TP=[.07,.07,.08],P=[.37,.34,.32],RR=[.50,.17,.12],K=[.17,.17,.18],D=[.55,.54,.49],X=2.52;
+    const F=[.80,.74,.65],TP=[.07,.07,.08],P=[.37,.34,.32],RR=[.50,.17,.12],K=[.17,.17,.18],D=[.55,.54,.49],X=2.52;
     // basi sul muro della scala: 600 DX, 900, 600, 600 SX
     box(X,6.43,X+.58,9.13,0,.10,K); box(X,6.43,X+.60,9.13,.10,.86,F); box(X,6.43,X+.62,9.13,.86,.90,TP);
     for(const z of [7.03,7.93,8.53])box(X+.60,z-.005,X+.603,z+.005,.10,.86,D);
@@ -230,10 +230,10 @@ function build(){
     box(X+.60,7.97,X+1.25,8.49,.10,.12,[.78,.80,.82]); // porta lavastoviglie aperta 0,65
     setLayer('penisola');const ip0=data.length;
     // isola 1,80 x 1,00 (450+300+300+450+300), piano cottura
-    box(4.04,7.35,4.64,9.20,0,.86,P);
+    box(4.04,7.35,4.64,9.20,0,.86,F); box(4.64,7.35,4.67,9.20,.10,.86,RR);
     for(const y of [.10,.47,.84])box(4.64,7.35,4.99,9.20,y,y+.02,RR);
     box(4.64,7.35,4.97,9.20,0,.10,K);
-    for(let i=0;i<6;i++){const z=7.35+i*.37;box(4.64,Math.min(z,9.18),4.99,Math.min(z,9.18)+.02,.10,.86,P);}
+    for(let i=0;i<6;i++){const z=7.35+i*.37;box(4.64,Math.min(z,9.18),4.99,Math.min(z,9.18)+.02,.10,.86,[.20,.17,.16]);}
     box(4.04,7.35,4.99,9.20,.86,.90,TP);
     box(4.115,7.505,4.63,8.335,.90,.903,K);
     for(let i=ip0;i<data.length;i+=6)data[i]-=.20; // passaggio 0,70
