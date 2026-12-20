@@ -74,6 +74,11 @@ layer('murint','Muri interni',g=>{
   // arco 4,97-6.71
   el(g,'path',{d:`M${X(4.97)} ${Z(5.73)}H${X(6.71)}`,stroke:'#222','stroke-width':.25,'stroke-dasharray':'1 1'});
 });
+layer('balconi','Balconi',g=>{
+  [[2.90,8.38,-1.23,-T],[2.74,8.98,9.70+T,10.93]].forEach(([a,b,z1,z2])=>{
+    rect(g,a,z1,b,z2,'#a89c8c','#333');
+  });
+});
 // misure stanze
 const dims=[["4,00 m",1.30,.35,5.30,.35],["3,83 m",1.55,0,1.55,3.83],["2,95 m",5.40,.35,8.35,.35],["3,83 m",8.05,0,8.05,3.83],["1,40 m",8.35,3.30,9.75,3.30],["4,29 m",2.42,4.20,6.71,4.20],["1,80 m",3.00,3.93,3.00,5.73],["2,94 m",6.81,4.83,9.75,4.83],["1,78 m",9.50,3.93,9.50,5.73],["3,00 m",2.52,9.45,5.52,9.45],["4,13 m",5.57,9.45,9.70,9.45],["3,83 m",9.45,0,9.45,3.83],["5,48 m",2.90,-.80,8.38,-.80],["0,90 m",3.20,-1.23,3.20,-.33],["6,24 m",2.74,10.55,8.98,10.55],["0,90 m",3.20,10.03,3.20,10.93],["3,86 m",3.00,5.83,3.00,9.69],["3,87 m",9.55,5.83,9.55,9.70],["1,60 m",3.51,.15,5.11,.15]];
 layer('misure','Misure stanze',g=>{
@@ -265,7 +270,7 @@ layer('impel','Impianti elettrici',g=>{
 });
 layer('impidr','Impianti idraulici',g=>{
   puntiMuro(g,IC.idr,4);
-  el(g,'text',{x:X(-1.5),y:Z(11.2),class:'t'},'S=scarico  A=acqua  (d=dall\'angolo, h=dal pavimento, cm). Penisola: da fare.');
+  el(g,'text',{x:X(-1.5),y:Z(11.2),class:'t'},'S=scarico  A=acqua  (d=dall\'angolo, h=dal pavimento, cm).');
 });
 // ---- livelli dell'utente (disegno a mano sul lucido)
 const KEY='casina_lucidi_v1';
@@ -284,11 +289,11 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint']],['Arredi',['mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi']],['Arredi',['mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
 const PF={
-  'Solo muri':['muri','murint'],
-  'Arredi':['gres','muri','murint','mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
-  'Impianti':['muri','murint','cucina','pensili','colonne','penisola','impel','impidr'],
+  'Solo muri':['muri','murint','balconi'],
+  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
+  'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti')};
 function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}
 function riga(p,k){
@@ -311,6 +316,11 @@ function pannello(){
   const dc=el(pan,'details',{open:''});el(dc,'summary',{},'Lucidi personali');
   for(const k in LV)if(LV[k].custom)riga(dc,k);
   const add=el(dc,'button',{style:'margin-top:8px'},'+ Aggiungi livello');
+  const ex=el(dc,'button',{style:'margin:8px 0 0 4px'},'Esporta');
+  ex.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({versione:1,lucidi:st.custom},null,1)],{type:'application/json'}));a.download='lucidi_casina.json';a.click()};
+  const im=el(dc,'button',{style:'margin:8px 0 0 4px'},'Importa');
+  im.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.versione!==1||!Array.isArray(j.lucidi))throw 0;
+    j.lucidi.forEach((c,i)=>{c.id=Date.now()+i;st.custom.push(c);drawCustom(c)});save();pannello();applica()}catch(e){alert('File non valido')}};r.readAsText(f.files[0])};f.click()};
   add.onclick=()=>{const n=prompt('Nome del nuovo livello?');if(!n)return;
     const c={id:Date.now(),nome:n,col:'#c0392b',linee:[]};st.custom.push(c);save();drawCustom(c);attivo='C_'+c.id;pannello();applica()};
   el(pan,'div',{style:'font-size:12px;margin-top:6px;color:#555'},attivo?'Disegno: clic = punto, doppio clic = fine linea.':'Con ✎ disegni sul livello.');

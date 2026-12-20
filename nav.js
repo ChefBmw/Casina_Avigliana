@@ -1,6 +1,6 @@
 // Menu comune del sito: bottone in basso a destra con l'elenco delle pagine
 (function(){
-  const P=[['index.html','Home'],['piantina.html','Piantina millimetrata (lucidi)'],['piantina.html?tutti=1','Tutto insieme (tutti i livelli)'],['3d.html','3D'],['impianti.html','Impianti cucina']];
+  const P=[['index.html','Home'],['piantina.html','Piantina millimetrata (lucidi)'],['piantina.html?tutti=1','Tutto insieme (tutti i livelli)'],['3d.html','3D'],['impianti.html','Impianti cucina'],['foto.html','Foto di riferimento']];
   const here=location.pathname.split('/').pop()||'index.html';
   const b=document.createElement('div');
   b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99;font:14px system-ui,sans-serif';
