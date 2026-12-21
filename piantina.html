@@ -69,8 +69,8 @@ layer('murint','Muri interni',g=>{
   wall(g,'z',0,3.83,1.26,.04,[],W);wall(g,'z',0,3.83,5.30,t,[],W);
   wall(g,'x',0,R,3.83,t,[[3.71,4.65],[5.60,6.31]],W);
   wall(g,'x',6.71,R,5.73,t,[],W);wall(g,'x',2.42,4.97,5.73,t,[],W);
-  wall(g,'z',3.93,5.73,2.32,t,[[4.29,5.03]],W);wall(g,'z',3.93,5.73,6.71,t,[[3.98,4.68]],W);
-  wall(g,'z',5.83,9.70,2.42,t,[],W);wall(g,'z',0,3.83,8.33,.04,[[1.0,2.9]],W);
+  wall(g,'z',3.93,5.73,2.32,t,[[4.29,5.03]],W);wall(g,'z',3.93,5.73,6.71,t,[[4.28,5.08]],W);
+  wall(g,'z',5.83,9.70,2.42,t,[],W);wall(g,'z',0,3.83,8.25,.12,[[1.0,2.9]],W);
   // arco 4,97-6.71
   el(g,'path',{d:`M${X(4.97)} ${Z(5.73)}H${X(6.71)}`,stroke:'#222','stroke-width':.25,'stroke-dasharray':'1 1'});
 });
@@ -120,48 +120,66 @@ layer('mobcam1m','Misure mobili camera 1',g=>{
 });
 layer('mobcam2','Mobili camera 2 e cabina',g=>{
   // letto 1,60 x 2,00 con testiera, cuscini, copriletto
-  rr(g,5.40,1.05,5.48,2.75,'#444');rr(g,5.48,1.05,7.48,2.75,'#f2eee2');rr(g,6.55,1.06,7.47,2.74,'#9e8c6b','#6d5f45',.2);
-  for(const z of [1.22,1.98])rr(g,5.55,z,5.95,z+.60,'#e6dcc2','#8a7f60',.2);
+  rr(g,5.40,.85,5.48,2.55,'#444');rr(g,5.48,.85,7.48,2.55,'#f2eee2');rr(g,6.55,.86,7.47,2.54,'#9e8c6b','#6d5f45',.2);
+  for(const z of [1.02,1.78])rr(g,5.55,z,5.95,z+.60,'#e6dcc2','#8a7f60',.2);
   // comodini
-  for(const z of [.55,2.80]){rr(g,5.40,z,5.85,z+.45,'#4a4a4e');rr(g,5.55,z+.16,5.68,z+.29,'#e6dcc2','#8a7f60',.15)}
+  for(const z of [.35,2.60]){rr(g,5.40,z,5.85,z+.45,'#4a4a4e');rr(g,5.55,z+.16,5.68,z+.29,'#e6dcc2','#8a7f60',.15)}
   // mobile basso + pianta
   rr(g,6.90,3.45,8.10,3.83,'#4a4a4e');pianta(g,7.00,3.55);
-  // porte scorrevoli cabina
-  rr(g,8.285,1.00,8.325,1.97,'#d8d8d4','#555',.2);rr(g,8.245,1.93,8.285,2.90,'#d8d8d4','#555',.2);
   // cabina armadio: scaffali sul lato est e sul fondo
   rr(g,9.30,0,9.75,3.83,'#9a8f7a88','#444',.25);
   for(const z of [0,.95,1.91,2.87,3.79])el(g,'line',{x1:X(9.30),y1:Z(z),x2:X(9.75),y2:Z(z),stroke:'#444','stroke-width':.3});
   rr(g,8.37,0,9.30,.45,'#9a8f7a88','#444',.25);
   for(const [z] of [[.55],[1.15],[2.15],[3.10]])rr(g,9.36,z,9.66,z+.45,'#e6dcc2','#8a7f60',.15);
-  el(g,'text',{x:X(5.9),y:Z(2.0),class:'t'},'letto');el(g,'text',{x:X(8.9),y:Z(1.7),class:'t','text-anchor':'middle'},'cabina');
+  el(g,'text',{x:X(5.9),y:Z(1.8),class:'t'},'letto');el(g,'text',{x:X(8.9),y:Z(1.7),class:'t','text-anchor':'middle'},'cabina');
 });
 layer('mobcam2m','Misure mobili camera 2',g=>{
-  [["1,70",7.05,1.05,7.05,2.75],["2,00",5.48,1.45,7.48,1.45],["0,45",5.4,0.45,5.85,0.45],["1,20",6.9,3.35,8.1,3.35],["0,38",8.2,3.45,8.2,3.83],["0,45",9.3,3.6,9.75,3.6]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+  [["1,70",7.05,.85,7.05,2.55],["2,00",5.48,1.25,7.48,1.25],["0,45",5.4,0.25,5.85,0.25],["1,20",6.9,3.35,8.1,3.35],["0,38",8.2,3.45,8.2,3.83],["0,45",9.3,3.6,9.75,3.6]].forEach(q=>dimLine(g,[...q,'#b3261e']));
 });
 layer('bagno','Bagno',g=>{
   const M='#5c80ad',Wh='#ffffff',D='#383838',B='#7f5a3d';
   // rivestimento in marmo azzurro (4 cm)
   rr(g,6.81,3.93,R,3.97,M,M,.1);rr(g,6.81,5.69,R,5.73,M,M,.1);
-  rr(g,6.81,3.93,6.85,3.98,M,M,.1);rr(g,6.81,4.68,6.85,5.73,M,M,.1);
+  rr(g,6.81,3.93,6.85,4.28,M,M,.1);rr(g,6.81,5.08,6.85,5.73,M,M,.1);
   rr(g,R-.04,3.93,R,4.50,M,M,.1);rr(g,R-.04,5.15,R,5.73,M,M,.1);
-  // porta
-  rr(g,6.74,4.52,6.78,5.22,B,'#333',.15);
   // mobile lavabi 1,50 x 0,50 con due lavabi
   rr(g,6.91,5.23,8.41,5.73,'#8c8c8c');rr(g,7.45,5.23,7.86,5.73,'#3a3a3a');
   for(const x of [6.95,7.79]){rr(g,x,5.32,x+.58,5.60,Wh,'#555',.2);el(g,'ellipse',{cx:X(x+.29),cy:Z(5.46),rx:.2*K,ry:.12*K,fill:'#cfd3d6',stroke:'#777','stroke-width':.15})}
   rr(g,6.71,5.53,6.91,5.73,'#c6ccc2');      // colonna 20x20
   // bidet e wc 36 x 53
   for(const [x,wc] of [[8.68,false],[9.24,true]]){rr(g,x,5.20,x+.36,5.73,Wh,'#555',.2);el(g,'ellipse',{cx:X(x+.18),cy:Z(5.45),rx:.13*K,ry:.17*K,fill:'#eef0f2',stroke:'#777','stroke-width':.15});if(wc)rr(g,x+.04,5.26,x+.32,5.63,'none','#999',.1)}
-  // lavatrice 0,70 x 0,65, doccia 0,80 x 0,70, mobiletto 0,35 x 0,40
-  rr(g,7.75,3.93,8.45,4.58,'#eceae6');el(g,'circle',{cx:X(8.10),cy:Z(4.25),r:.18*K,fill:'#9db5c4',stroke:'#444','stroke-width':.2});
-  rr(g,8.45,3.93,9.25,4.63,'#dfe9ef','#444',.3);el(g,'circle',{cx:X(8.85),cy:Z(4.28),r:.02*K,fill:'#444'});
+  // mobile lavatrice 0,65 x 0,68, doccia 1,00 x 0,70, mobiletto 0,35 x 0,40
+  rr(g,7.60,3.93,8.25,4.61,'#eceae6','#444',.3);for(let z=4.0;z<4.58;z+=.06)el(g,'line',{x1:X(7.62),y1:Z(z),x2:X(8.23),y2:Z(z),stroke:'#b9b4aa','stroke-width':.12});
+  rr(g,7.40,3.93,7.60,4.43,'#85878a','#444',.3);for(const z of [4.08,4.25])el(g,'line',{x1:X(7.41),y1:Z(z),x2:X(7.59),y2:Z(z),stroke:'#444','stroke-width':.12});  // porta detersivi 0,20 x 0,50
+  rr(g,8.25,3.93,9.25,4.63,'#dfe9ef','#444',.3);el(g,'circle',{cx:X(8.75),cy:Z(4.28),r:.02*K,fill:'#444'});  // doccia 1,00 x 0,70
   rr(g,9.27,3.93,9.62,4.33,'#8c8c8c');
   // termosifone
   rr(g,R-.12,4.08,R-.01,4.48,'#eeeef2','#888',.15);
   el(g,'text',{x:X(7.6),y:Z(4.85),class:'t'},'BAGNO');
 });
 layer('bagnom','Misure bagno',g=>{
-  [["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,70",7.75,4.30,8.45,4.30],["0,80",8.45,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+  [["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,65",7.60,4.30,8.25,4.30],["1,00",8.25,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+});
+layer('porte','Porte (bagno, camera 1, camera 2)',g=>{
+  const AN='#33363a',GL='#c9ccd0';
+  // anta: rettangolo grigio chiaro con bordo antracite (spessore 4 cm)
+  const anta=(xa,za,xb,zb)=>{const L=Math.hypot(xb-xa,zb-za),nx=-(zb-za)/L*.02,nz=(xb-xa)/L*.02;
+    el(g,'polygon',{points:[[xa+nx,za+nz],[xb+nx,zb+nz],[xb-nx,zb-nz],[xa-nx,za-nz]].map(([x,z])=>X(x)+','+Z(z)).join(' '),fill:GL,stroke:AN,'stroke-width':.3})};
+  // stipiti antracite (4 cm) ai lati del varco
+  const stipiti=(dir,pos,th,a,b)=>{for(const c of [a-.04,b])dir=='x'?rr(g,c,pos,c+.04,pos+th,AN,AN,.1):rr(g,pos,c,pos+th,c+.04,AN,AN,.1)};
+  stipiti('x',3.83,t,3.71,4.65);stipiti('x',3.83,t,5.60,6.31);stipiti('z',6.71,t,4.28,5.08);
+  // bagno: porta pieghevole 0,80 in 3 parti: 1 dentro, 2 fuori
+  {const x1=6.81,z1=4.28,a=.80/3,b=.80*2/3,r=Math.PI/3,fx=x1+a*Math.sin(r),fz=z1+a*Math.cos(r),tx=fx-b*Math.sin(r),tz=fz+b*Math.cos(r);
+  anta(x1,z1,fx,fz);anta(fx,fz,tx,tz)}
+  // cabina armadio: due porte scorrevoli a scomparsa dentro il muro (0,95 l'una, una a dx e una a sx), mostrate aperte a metà
+  rr(g,8.25,1.0,8.37,1.04,AN,AN,.1);rr(g,8.25,2.86,8.37,2.90,AN,AN,.1);
+  rr(g,8.29,.525,8.33,1.475,GL,AN,.3);rr(g,8.29,2.425,8.33,3.375,GL,AN,.3);
+  // camera 1 e camera 2: porta normale aperta a 90 gradi verso l'interno
+  for(const [hx,w,o] of [[4.65,.94,-1],[5.60,.71,1]]){  // o=-1 cerniera a est, o=1 cerniera a ovest
+    const hz=3.83;
+    el(g,'path',{d:`M${X(hx+o*w)} ${Z(hz)}A${w*K} ${w*K} 0 0 ${o<0?1:0} ${X(hx)} ${Z(hz-w)}`,fill:'none',stroke:'#333','stroke-width':.2,'stroke-dasharray':'1 .8'});
+    anta(hx,hz,hx,hz-w);
+  }
 });
 layer('cucina','Cucina (basi, lavello)',g=>{
   const X0=2.52;
@@ -291,10 +309,10 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi']],['Arredi',['mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
-  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
+  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti')};
 function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}

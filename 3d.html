@@ -25,7 +25,7 @@ button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;bac
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true});
 const R=9.75,T=.33,t=.10,H=2.9,DOOR=2.1;
 let low=true,data=[],n=0,CUT=false;
-const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['tavolo','Tavolo living'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['impianti','Impianti']];
+const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['porte','Porte (bagno, camera 1, camera 2)'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['tavolo','Tavolo living'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['impianti','Impianti']];
 const ON={};LAYERS.forEach(([k])=>ON[k]=true);
 let rng=[],curL='pavimenti',curS=0;
 function setLayer(k){if(data.length>curS)rng.push([curL,curS,data.length]);curL=k;curS=data.length}
@@ -76,24 +76,35 @@ function build(){
     }
   }
   wall('z',3.93,5.73,2.32,t,[[4.29,5.03]],WALL);
-  wall('z',3.93,5.73,6.71,t,[[3.98,4.68]],WALL);
+  wall('z',3.93,5.73,6.71,t,[[4.28,5.08]],WALL);
   setLayer('bagno');
   { // muri interni del bagno in marmo azzurro (rivestimento 2 cm)
     const BM=[.36,.50,.68],c=.04,y=h;
     box(6.81,3.93,R,3.93+c,0,y,BM);                       // nord
     box(6.81,5.73-c,R,5.73,0,y,BM);                       // sud
-    box(6.81,3.93,6.81+c,3.98,0,y,BM); box(6.81,4.68,6.81+c,5.73,0,y,BM); box(6.81,3.98,6.81+c,4.68,Math.min(DOOR,y),y,BM); // ovest con porta
+    box(6.81,3.93,6.81+c,4.28,0,y,BM); box(6.81,5.08,6.81+c,5.73,0,y,BM); box(6.81,4.28,6.81+c,5.08,Math.min(DOOR,y),y,BM); // ovest con porta
     box(R-c,3.93,R,4.50,0,y,BM); box(R-c,5.15,R,5.73,0,y,BM); box(R-c,4.50,R,5.15,0,Math.min(.92,y),BM); box(R-c,4.50,R,5.15,Math.min(2.30,y),y,BM); // est con finestra
   }
-  box(6.74,4.52,6.78,5.22,0,Math.min(h,DOOR),[.50,.35,.24]);
+  setLayer('porte');
+  { const AN=[.22,.23,.25],GL=[.78,.79,.80],dh=Math.min(h,DOOR);
+    // stipiti e architrave antracite (4 cm) attorno ai tre varchi
+    for(const [a,b] of [[3.71,4.65],[5.60,6.31]]){box(a-.04,3.83,a,3.93,0,dh+.04,AN);box(b,3.83,b+.04,3.93,0,dh+.04,AN);box(a-.04,3.83,b+.04,3.93,dh,dh+.04,AN)}
+    box(6.71,4.24,6.81,4.28,0,dh+.04,AN);box(6.71,5.08,6.81,5.12,0,dh+.04,AN);box(6.71,4.24,6.81,5.12,dh,dh+.04,AN);
+    // bagno: porta pieghevole 0,80 in 3 parti: 1 dentro, 2 fuori
+    const x1=6.81,z1=4.28,s=.80/3,r=Math.PI/3,fx=x1+s*Math.sin(r),fz=z1+s*Math.cos(r),tx=fx-2*s*Math.sin(r),tz=fz+2*s*Math.cos(r);
+    for(const [xa,za,xb,zb] of [[x1,z1,fx,fz],[fx,fz,tx,tz]]){
+      const L=Math.hypot(xb-xa,zb-za),n=Math.ceil(L/.02);
+      for(let k=0;k<=n;k++){const px=xa+(xb-xa)*k/n,pz=za+(zb-za)*k/n;box(px-.02,pz-.02,px+.02,pz+.02,0,dh,GL);}
+    }
+    // cabina armadio: due porte scorrevoli a scomparsa nel muro, aperte a metà (la parte nel muro non si vede)
+    box(8.25,1.0,8.37,2.9,dh,dh+.04,AN);
+    for(const [za,zb] of [[.525,1.475],[2.425,3.375]]){box(8.29,za,8.33,zb,0,dh,GL);}
+    box(8.29,1.455,8.33,1.475,0,dh,AN);box(8.29,2.425,8.33,2.445,0,dh,AN);
+    // camera 1 e 2: porta normale aperta a 90 gradi
+    for(const [hx,w,o] of [[4.65,.94,-1],[5.60,.71,1]]){const xa=o<0?hx-.04:hx,xb=xa+.04;box(xa,3.83-w,xb,3.83,0,dh,GL);box(xa,3.83-w,xb,3.83-w+.02,0,dh,AN);}
+  }
   setLayer('murint');wall('z',5.83,9.70,2.42,t,[],WALL);
-  wall('z',0,3.83,8.33,.04,[[1.0,2.9]],[.97,.97,.96]);
-  setLayer('camera2');
-  { // due porte scorrevoli davanti al varco della cabina (1,90 m), su due binari
-    const P=[.92,.92,.91],dh=Math.min(h,DOOR),Hd=[.55,.55,.55];
-    box(8.285,1.00,8.325,1.97,0,dh,P); box(8.245,1.93,8.285,2.90,0,dh,P);
-    box(8.28,1.90,8.285,1.96,.90,Math.min(h,1.10),Hd); box(8.24,1.94,8.245,2.00,.90,Math.min(h,1.10),Hd);
-  }   // cabina armadio
+  wall('z',0,3.83,8.25,.12,[[1.0,2.9]],[.97,.97,.96]);
   setLayer('muri');wall('z',3.83,9.70,-.04,.04,[],WALL);
   setLayer('bagno');
   // mobile bagno 1,50 (profondità 0,50 e altezze stimate)
@@ -120,16 +131,18 @@ function build(){
     if(wc)part(.04,.10,.47,.42,.45,[.86,.87,.88]);
     else{part(.07,.14,.44,.42,.422,[.75,.78,.82]); part(.16,.05,.09,.42,.52,DARK);}
   }
-  { // lavatrice standard, doccia esistente 70x80, mobiletto
+  { // mobile lavatrice 65x68x90, doccia 100x70, mobiletto
     const i1=data.length,Z=3.93,WD=[.50,.35,.24],TP=[.55,.52,.50],W=[1,1,1],K=[.22,.22,.22],up=Math.min(h,2.0);
-    box(7.21,Z,7.91,Z+.64,0,.90,WD); box(7.21,Z,7.91,Z+.65,.90,.93,TP);
-    box(7.26,Z+.64,7.86,Z+.645,.03,.86,W);
-    box(7.40,Z+.645,7.72,Z+.648,.24,.58,K); box(7.45,Z+.648,7.67,Z+.65,.29,.53,GLASS);
-    box(7.30,Z+.645,7.82,Z+.648,.72,.80,[.80,.82,.84]);
-    box(7.91,Z,8.71,Z+.70,0,.06,W); box(8.27,Z+.31,8.35,Z+.39,.06,.062,K);
-    for(const [a,b] of [[7.91,.68],[8.69,.68],[8.69,0]])box(a,Z+b,a+.02,Z+b+.02,.06,up,K);
-    if(!low){box(7.91,Z+.68,8.71,Z+.70,up-.02,up,K);box(8.69,Z,8.71,Z+.70,up-.02,up,K);}
-    box(8.29,Z,8.32,Z+.03,.90,up,K); box(8.20,Z,8.41,Z+.22,up-.03,up,K);
+    const LC=[.86,.82,.74];
+    box(7.06,Z,7.71,Z+.68,.18,.87,LC); box(7.06,Z,7.71,Z+.68,.87,.90,TP);
+    box(7.09,Z+.03,7.68,Z+.65,0,.18,WD);
+    for(let y=.22;y<.84;y+=.05)box(7.08,Z+.68,7.69,Z+.682,y,y+.006,[.62,.58,.52]);
+    box(6.86,Z,7.06,Z+.50,0,.87,[.50,.51,.53]); box(6.86,Z,7.06,Z+.50,.87,.90,TP); // porta detersivi 20x50
+    for(const y of [.30,.58])box(6.87,Z+.50,7.05,Z+.502,y,y+.012,[.30,.31,.33]);
+    box(7.71,Z,8.71,Z+.70,0,.06,W); box(8.17,Z+.31,8.25,Z+.39,.06,.062,K); // doccia 100x70
+    for(const [a,b] of [[7.71,.68],[8.69,.68],[8.69,0]])box(a,Z+b,a+.02,Z+b+.02,.06,up,K);
+    if(!low){box(7.71,Z+.68,8.71,Z+.70,up-.02,up,K);box(8.69,Z,8.71,Z+.70,up-.02,up,K);}
+    box(8.19,Z,8.22,Z+.03,.90,up,K); box(8.10,Z,8.31,Z+.22,up-.03,up,K);
     box(8.73,Z,9.08,Z+.39,0,.82,WD); box(8.73,Z,9.08,Z+.40,.82,.85,TP); // mobiletto 35x40
     box(8.88,Z+.39,8.93,Z+.405,.40,.65,K);
     for(let i=i1;i<data.length;i+=6)data[i]+=.54;
@@ -174,11 +187,11 @@ function build(){
   setLayer('camera2');
   { // camera 2: letto 160x200, comodini, mobile basso; cabina con scaffali (misure stimate)
     const WD=[.27,.27,.29],W=[.95,.93,.88],BG=[.62,.55,.42],CR=[.90,.86,.76],G=[.25,.50,.22];
-    box(5.40,1.05,5.48,2.75,0,.95,WD);                    // testiera
-    box(5.48,1.05,7.48,2.75,0,.30,WD); box(5.50,1.07,7.46,2.73,.30,.52,W);
-    box(6.55,1.06,7.47,2.74,.52,.55,BG);
-    for(const z of [1.22,1.98])box(5.55,z,5.95,z+.60,.52,.66,CR);
-    for(const z of [.55,2.80]){box(5.40,z,5.85,z+.45,0,.50,WD);box(5.55,z+.16,5.68,z+.29,.50,.72,CR);}
+    box(5.40,.85,5.48,2.55,0,.95,WD);                    // testiera
+    box(5.48,.85,7.48,2.55,0,.30,WD); box(5.50,.87,7.46,2.53,.30,.52,W);
+    box(6.55,.86,7.47,2.54,.52,.55,BG);
+    for(const z of [1.02,1.78])box(5.55,z,5.95,z+.60,.52,.66,CR);
+    for(const z of [.35,2.60]){box(5.40,z,5.85,z+.45,0,.50,WD);box(5.55,z+.16,5.68,z+.29,.50,.72,CR);}
     box(6.90,3.45,8.10,3.83,0,.65,WD);                    // mobile basso
     box(7.00,3.55,7.16,3.71,.65,.79,CR); box(6.96,3.51,7.20,3.75,.79,1.05,G);
     const top=2.90;                                       // scaffali cabina, fino al soffitto
@@ -361,8 +374,8 @@ const dims=[["4,00 m",1.30,.35,5.30,.35],["3,83 m",1.55,0,1.55,3.83],["2,95 m",5
   ["3,83 m",9.45,0,9.45,3.83],["5,48 m",2.90,-.80,8.38,-.80],["0,90 m",3.20,-1.23,3.20,-.33],["6,24 m",2.74,10.55,8.98,10.55],["0,90 m",3.20,10.03,3.20,10.93],["3,86 m",3.00,5.83,3.00,9.69],["3,87 m",9.55,5.83,9.55,9.70],["1,60 m",3.51,.15,5.11,.15]];
 // mobili: in rosso; passaggio in verde
 const mob=[["1,60",4.25,.95,4.25,2.55],["0,90",3.35,2.65,4.25,2.65],["2,00",2.54,.75,2.54,2.75],["1,40",1.84,2.45,3.24,2.45],
-  ["1,70",7.05,1.05,7.05,2.75],["2,00",5.48,1.45,7.48,1.45],
-  ["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,70",7.75,4.30,8.45,4.30],["0,80",8.45,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],
+  ["1,70",7.05,.85,7.05,2.55],["2,00",5.48,1.25,7.48,1.25],
+  ["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,65",7.60,4.30,8.25,4.30],["1,00",8.25,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],
   ["2,70",2.80,6.43,2.80,9.13],["2,45",2.52,6.10,4.97,6.10],["1,85",4.10,7.35,4.10,9.20],["0,95",3.84,8.80,4.79,8.80],
   ["1,40",6.15,7.05,6.15,8.45],["0,90",5.70,7.20,6.60,7.20],["2,10",7.95,6.70,7.95,8.80],["0,90",7.30,8.55,8.20,8.55],["3,83",9.20,5.85,9.20,9.68],["1,10",8.39,7.20,8.39,8.30],["0,50",8.55,8.62,9.05,8.62],["0,35",8.20,8.46,8.55,8.46],["4,36",4.79,6.55,9.15,6.55],["2,70",4.95,6.42,4.95,9.12],
   ["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5],["2,90",4.85,0.4,4.85,3.3],["0,35",4.95,3.4,5.3,3.4],["2,20",1.15,0.7,1.15,2.9],["0,42",1.3,3.0,1.72,3.0],["1,30",2.1,3.5,3.4,3.5],["0,60",3.5,3.23,3.5,3.83],["0,45",5.4,0.45,5.85,0.45],["1,20",6.9,3.35,8.1,3.35],["0,38",8.2,3.45,8.2,3.83],["0,45",9.3,3.6,9.75,3.6]]
