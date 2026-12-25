@@ -229,8 +229,25 @@ layer('parete','Parete attrezzata',g0=>{
   rr(g,Rr-.45,zb,Rr,ze,RD);                                               // torre 60+30
   el(g,'line',{x1:X(Rr-.45),y1:Z(zm),x2:X(Rr),y2:Z(zm),stroke:DK,'stroke-width':.2});
   rr(g,Rr-.36,z0,Rr,ze,'none',DK,.3,{'stroke-dasharray':'1.5 1'});        // pensili
-  rr(g,Rr-.30,z0+1.40,Rr-.26,z0+2.36,'#111','#000',.15);                        // TV
   el(g0,'text',{x:X(Rr-.65),y:Z(6.1),class:'t','text-anchor':'end'},'parete attrezzata');
+});
+layer('tvw','TV a muro con braccio (riposo)',g=>{
+  rr(g,R-.30,8.70,R-.26,9.66,'#111','#000',.15);
+  // braccio chiuso dietro la TV: muro A, gomito E, attacco B
+  const A=[R-.03,9.18],E=[R-.14,8.98],B=[R-.25,9.18];
+  for(const [p,q] of [[A,E],[E,B]])el(g,'line',{x1:X(p[0]),y1:Z(p[1]),x2:X(q[0]),y2:Z(q[1]),stroke:'#33363a','stroke-width':.9});
+  for(const p of [E,B])el(g,'circle',{cx:X(p[0]),cy:Z(p[1]),r:.6,fill:'#33363a'});
+});
+layer('tvb','TV sul braccio, tirata verso il divano (frontale)',g=>{
+  // braccio a due snodi: muro A, gomito E, pivot B; TV frontale al centro del divano S
+  const zc=9.18,A=[R-.02,zc],E=[R-.40,zc-.13],B=[R-.74,zc-.22],S=[8.06,6.27],h=.48,d=.02;
+  const l=Math.hypot(S[0]-B[0],S[1]-B[1]),nx=(S[0]-B[0])/l,nz=(S[1]-B[1])/l,tx=-nz,tz=nx;
+  for(const [p,q] of [[A,E],[E,B]])el(g,'line',{x1:X(p[0]),y1:Z(p[1]),x2:X(q[0]),y2:Z(q[1]),stroke:'#33363a','stroke-width':.9});
+  const P=[[-h,-d],[h,-d],[h,d],[-h,d]].map(([a,b])=>X(B[0]+a*tx+b*nx)+','+Z(B[1]+a*tz+b*nz)).join(' ');
+  el(g,'polygon',{points:P,fill:'#111',stroke:'#000','stroke-width':.15});
+  for(const p of [E,B])el(g,'circle',{cx:X(p[0]),cy:Z(p[1]),r:.7,fill:'#33363a'});
+  el(g,'line',{x1:X(B[0]),y1:Z(B[1]),x2:X(S[0]),y2:Z(S[1]),stroke:'#b3261e','stroke-width':.15,'stroke-dasharray':'1.5 1'});
+  el(g,'text',{x:X(B[0]-.55),y:Z(zc+.62),class:'t'},'TV su braccio');
 });
 layer('tavolo','Tavolo living',g=>{
   rr(g,5.70,7.35,6.60,8.75,'#b9a98c','#555',.3);
@@ -327,12 +344,12 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
-  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tavolo','living'],
+  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr'],
-  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti')};
+  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw')};
 function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}
 function riga(p,k){
   const L=LV[k],r=el(p,'div',{class:'r'});
@@ -378,6 +395,8 @@ s.addEventListener('dblclick',()=>{if(!attivo)return;const c=LV[attivo].custom;i
 function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[attivo].g,'polyline',{points:cur.map(p=>X(p[0])+','+Z(p[1])).join(' '),fill:'none',stroke:'#e67e22','stroke-width':.5})}
 if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].custom)st.on[k]=PF['Arredi'].includes(k)}
 if(st.on.orig===undefined)st.on.orig=false;
+if(st.on.tvb===undefined)st.on.tvb=true;
+if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
 if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=k!='pavimenti'}
 // zoom con due dita (pinch) e Ctrl+rotella
 const wr=document.getElementById('wrap');let zm=1;
