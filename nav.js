@@ -1,6 +1,6 @@
 // Menu comune del sito: bottone in basso a destra con l'elenco delle pagine
 (function(){
-  const P=[['index.html','Home'],['piantina.html','Piantina Millimetrata'],['3d.html','Modello 3D'],['impianti.html','Impianti Elettrici'],['idraulici.html','Impianti Idraulici (Under Construction)'],['foto.html','Foto Riferimento']];
+  const P=[['index.html','Home'],['piantina.html','Piantina Millimetrata'],['3d.html','Modello 3D'],['impianti.html','Impianti Elettrici'],['idraulici.html','Impianti Idraulici (Under Construction)'],['riscaldamento.html','Riscaldamento caldaia principale'],['foto.html','Foto Riferimento']];
   const here=location.pathname.split('/').pop()||'index.html';
   const b=document.createElement('div');
   b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99;font:14px system-ui,sans-serif';
