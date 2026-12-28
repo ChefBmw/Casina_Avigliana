@@ -360,8 +360,8 @@ layer('impel','Impianti elettrici',g=>{
   el(g,'text',{x:X(xp)+1,y:Z(7.0),class:'t',fill:'#c00'},`B ≈ ${Math.round(B*100)} dal muro colonne`);
   el(g,'text',{x:X(xp)+1.5,y:Z(zp)+3,class:'t',fill:'#c00'},'X uscita elettrica (indicativa)');
   // linea dell'induzione dalla X al quadro cucina (sotto il pavimento, percorso da definire)
-  el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(6.2)}H${X(4.27)}V${Z(5.70)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
-  el(g,'text',{x:X(xp)-1,y:Z(7.0),class:'t',fill:'#e0245e','text-anchor':'end'},'linea induzione');
+  el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(9.25)}H${X(2.65)}V${Z(9.33)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
+  el(g,'text',{x:X(xp)+1,y:Z(9.10),class:'t',fill:'#e0245e'},'linea induzione');
   el(g,'text',{x:X(-1.5),y:Z(11.02),class:'t'},'P=presa  L=fili LED  X=uscita elettrica penisola  (d=dall\'angolo, h=dal pavimento, cm)');
 });
 layer('impidr','Impianti idraulici',g=>{
@@ -432,7 +432,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
 const ELE=[
  ['Corridoio','P',3.35,5.68,1],['Corridoio','P',5.12,3.99,1],['Corridoio','L',3.6,4.75,1],['Corridoio','L',5.75,4.75,1],['Corridoio','G',3.52,4.02,1],['Corridoio','Q',2.95,4.02,1],['Corridoio','H',3.24,4.02,1],['Corridoio','C',2.49,4.08,1],
  ['Living','P',9.68,8.75,3],['Living','T',9.68,8.42,1],['Living','P',6.87,5.92,1],['Living','P',9.32,5.92,1],['Living','P',5.12,9.62,1],['Living','P',6.5,9.62,1],['Living','P',8.65,9.62,1],['Living','L',6.155,8.05,1],['Living','L',6.97,8.05,1],['Living','L',7.785,8.05,1],['Living','L',8.06,7.05,1],['Living','A',5.78,9.59,1],['Living','M',7.58,9.60,1],
- ['Cucina','L',3.4,7.1,1],['Cucina','L',3.4,8.83,1],['Cucina','S',4.6,7.75,1],['Cucina','S',4.6,8.28,1],['Cucina','S',4.6,8.81,1],['Cucina','M',3.97,9.60,1],['Cucina','K',4.27,5.67,1],
+ ['Cucina','L',3.4,7.1,1],['Cucina','L',3.4,8.83,1],['Cucina','S',4.6,7.75,1],['Cucina','S',4.6,8.28,1],['Cucina','S',4.6,8.81,1],['Cucina','M',3.97,9.60,1],['Cucina','K',2.65,9.40,1],
  ['Camera 1','P',1.37,1.65,3],['Camera 1','T',1.37,1.98,1],['Camera 1','P',2.65,3.76,3],['Camera 1','P',3.25,.07,2],['Camera 1','L',3.1,1.9,1],['Camera 1','M',4.31,.10,1],
  ['Camera 2','P',5.47,.55,2],['Camera 2','P',5.47,2.85,2],['Camera 2','P',7.65,.07,1],['Camera 2','P',7.75,3.76,1],['Camera 2','L',7.2,1.7,1],['Camera 2','L',5.75,.55,1],['Camera 2','L',5.75,2.85,1],['Camera 2','M',6.67,.10,1],
  ['Cabina','P',9.0,3.76,1],['Cabina','L',8.95,1.9,1],

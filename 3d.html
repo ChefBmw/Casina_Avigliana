@@ -266,7 +266,7 @@ function build(){
     { // uscita elettrica penisola (indicativa) e linea dal quadro cucina
       const PK=[.90,.45,.70],xp=4.10,zp=8.45;
       box(xp-.04,zp-.04,xp+.04,zp+.04,0,1.00,PR);
-      box(xp-.01,6.20,xp+.01,zp,0,.012,PK); box(4.10,6.19,4.27,6.21,0,.012,PK); box(4.26,5.83,4.28,6.21,0,.012,PK);
+      box(xp-.01,zp,xp+.01,9.25,0,.012,PK); box(2.52,9.24,xp+.01,9.26,0,.012,PK);
       IMP3.push(['A ~ 158 (indicativa)',2.52,.02,zp,xp,.02,zp],['B ~ 262 (indicativa)',xp,.02,5.83,xp,.02,zp]);
     }
   }
