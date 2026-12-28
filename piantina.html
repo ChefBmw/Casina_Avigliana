@@ -266,7 +266,7 @@ function persPlan(g,cx,cz,face,kind,i=0){
     R(.29,-.17,.90,.17,sh);E(.40,0,.10,.23,sh);
     E(.115,0,.115,.085,SK);E(.05,0,.06,.09,HR);
     return}
-  q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) rotate(${{'z+':0,'x-':90,'z-':180,'x+':270}[face]}) scale(${K})`);
+  q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) rotate(${{'x+':0,'z+':90,'x-':180,'z-':270}[face]}) scale(${K})`);
   if(kind=='sit'){
     for(const s of [-1,1]){R(-.10,s*.02,.48,s*.17,PN);R(.38,s*.03,.62,s*.16,'#222');R(0,s*.17,.42,s*.25,sh)}
     R(-.12,-.17,.10,.17,sh);
