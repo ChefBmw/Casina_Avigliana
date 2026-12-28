@@ -252,6 +252,13 @@ function build(){
     box(4.04,7.35,4.99,9.20,.86,.90,TP);
     box(4.115,7.505,4.63,8.335,.90,.903,K);
     for(let i=ip0;i<data.length;i+=6)data[i]-=.20; // passaggio 0,70
+    // tre luci appese: cilindri neri 8 x 30 cm, a 75 cm dal piano
+    const cil=(cx,cz,r,y1,y2,col,sotto)=>{const n=16,v=(x,y,z,c)=>data.push(x-4.6,y,z-4.9,...c);
+      for(let i=0;i<n;i++){const a=i/n*2*Math.PI,b=(i+1)/n*2*Math.PI,xa=cx+r*Math.cos(a),za=cz+r*Math.sin(a),xb=cx+r*Math.cos(b),zb=cz+r*Math.sin(b),l=.75+.5*Math.max(0,Math.cos(a-.8)),c=col.map(k=>Math.min(1,k*l));
+        v(xa,y1,za,c);v(xb,y1,zb,c);v(xb,y2,zb,c);v(xa,y1,za,c);v(xb,y2,zb,c);v(xa,y2,za,c);
+        v(cx,y2,cz,col);v(xa,y2,za,col);v(xb,y2,zb,col);v(cx,y1,cz,sotto);v(xa,y1,za,sotto);v(xb,y1,zb,sotto)}};
+    const NL=[.09,.09,.10],LU=[1,.86,.55];
+    for(const z of [7.75,8.28,8.81]){cil(4.60,z,.04,1.65,1.95,NL,LU);cil(4.60,z,.006,1.95,2.88,NL,NL);cil(4.60,z,.05,2.87,2.90,NL,NL);}
     setLayer('cucina');
   }
 
