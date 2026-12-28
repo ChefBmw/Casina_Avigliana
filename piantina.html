@@ -255,6 +255,11 @@ layer('tvb','TV sul braccio, tirata verso il divano (frontale)',g=>{
 
 // persone alte 1,75 m, viste dall'alto (misure in metri, scala K)
 const SHIRT=['#c0504d','#4f81bd','#6aa84f','#e0a526','#8e6bb5','#d17a3c','#3d9aa1','#b5456b'];
+function seggiolonePlan(g,cx,cz,face){
+  const q=el(g,'g',{transform:`translate(${X(cx)} ${Z(cz)}) rotate(${{'x+':0,'z+':90,'x-':180,'z-':270}[face]}) scale(${K})`});
+  const R=(x1,y1,x2,y2,f)=>el(q,'rect',{x:Math.min(x1,x2),y:Math.min(y1,y2),width:Math.abs(x2-x1),height:Math.abs(y2-y1),fill:f,stroke:'#5a4520','stroke-width':.012});
+  R(-.225,-.225,.225,.225,'#d9b36a');R(-.225,-.225,-.17,.225,'#b98f45');R(.05,-.22,.25,.22,'#f0e2b8');
+}
 function persPlan(g,cx,cz,face,kind,i=0){
   const sh=SHIRT[i%8],PN='#3a3f4f',SK='#e0b48f',HR=['#4a3321','#2b2b2b','#8a6a3a'][i%3];
   const q=el(g,'g',{});
@@ -266,8 +271,8 @@ function persPlan(g,cx,cz,face,kind,i=0){
     R(.29,-.17,.90,.17,sh);E(.40,0,.10,.23,sh);
     E(.115,0,.115,.085,SK);E(.05,0,.06,.09,HR);
     return}
-  q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) rotate(${{'x+':0,'z+':90,'x-':180,'z-':270}[face]}) scale(${K})`);
-  if(kind=='sit'){
+  q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) rotate(${{'x+':0,'z+':90,'x-':180,'z-':270}[face]}) scale(${K*(kind=='kid'?.55:1)})`);
+  if(kind=='sit'||kind=='kid'){
     for(const s of [-1,1]){R(-.10,s*.02,.48,s*.17,PN);R(.38,s*.03,.62,s*.16,'#222');R(0,s*.17,.42,s*.25,sh)}
     R(-.12,-.17,.10,.17,sh);
     for(const s of [-1,1])R(-.08,s*.17,.02,s*.25,sh);
@@ -276,17 +281,17 @@ function persPlan(g,cx,cz,face,kind,i=0){
     for(const s of [-1,1])R(-.05,s*.17,.05,s*.25,sh);
     R(-.11,-.17,.11,.17,sh);
   }
-  E(0,0,.085,.085,SK);E(-.01,-.01,.085,.075,HR);
+  const hr=kind=='kid'?.115:.085;E(0,0,hr,hr,SK);E(-.01,-.01,hr,hr*.88,HR);
 }
 layer('tavolo','Tavolo 1 (6 posti)',g=>{
   rr(g,5.70,7.35,6.60,8.75,'#b9a98c','#555',.3);
   const seat=(x,z)=>rr(g,x,z,x+.45,z+.45,'#ece3d0','#777',.2);
-  for(const z of [7.50,8.15]){seat(5.35,z);seat(6.50,z)}seat(5.93,7.00);seat(5.93,8.65);
+  for(const z of [7.50,8.15]){seat(5.35,z);seat(6.50,z)}seat(5.93,7.00);seggiolonePlan(g,6.155,8.875,'z-');
 });
 layer('tavolo2','Tavolo 2 (8 posti, per lungo sul tappeto)',g=>{
   rr(g,5.77,7.62,8.17,8.52,'#b9a98c','#555',.3);
   const seat=(x,z)=>rr(g,x,z,x+.45,z+.45,'#ece3d0','#777',.2);
-  for(const x of [5.945,6.745,7.545]){seat(x,7.12);seat(x,8.57)}seat(5.32,7.845);seat(8.17,7.845);
+  for(const x of [5.945,6.745,7.545]){seat(x,7.12);seat(x,8.57)}seat(5.32,7.845);seggiolonePlan(g,8.395,8.07,'x-');
 });
 layer('living','Salotto living (divano, tavolino)',g=>{
   // prova: divano 2,18 x 0,88 (tipo EKTORP) contro il muro del bagno, schienale a nord
@@ -303,11 +308,12 @@ layer('persone','Persone (divano, camere, penisola)',g=>{
   persPlan(g,3.49,7.90,'x+','stand',7);                                                     // dietro la penisola
 });
 layer('perst1','Persone al Tavolo 1 (6)',g=>{
-  [[5.575,7.725,'x+'],[5.575,8.375,'x+'],[6.725,7.725,'x-'],[6.725,8.375,'x-'],[6.155,7.225,'z+'],[6.155,8.875,'z-']].forEach(([x,z,f],i)=>persPlan(g,x,z,f,'sit',i));
+  [[5.575,7.725,'x+'],[5.575,8.375,'x+'],[6.725,7.725,'x-'],[6.725,8.375,'x-'],[6.155,7.225,'z+']].forEach(([x,z,f],i)=>persPlan(g,x,z,f,'sit',i));
+  persPlan(g,6.155,8.875,'z-','kid',5);
 });
 layer('perst2','Persone al Tavolo 2 (8)',g=>{
   [6.17,6.97,7.77].forEach((x,i)=>{persPlan(g,x,7.345,'z+','sit',i);persPlan(g,x,8.795,'z-','sit',i+3)});
-  persPlan(g,5.545,8.07,'x+','sit',6);persPlan(g,8.395,8.07,'x-','sit',7);
+  persPlan(g,5.545,8.07,'x+','sit',6);persPlan(g,8.395,8.07,'x-','kid',7);
 });
 layer('livingm','Misure living',g=>{
   [["1,40",6.15,7.35,6.15,8.75],["0,90",5.70,7.50,6.60,7.50],["2,18",6.97,6.30,9.15,6.30],["0,88",7.50,5.83,7.50,6.71],["2,44",6.71,6.95,9.15,6.95],["3,83",9.20,5.85,9.20,9.68],["4,36",4.79,6.85,9.15,6.85],["2,70",4.95,6.72,4.95,9.42]].forEach(q=>dimLine(g,[...q,'#b3261e']));
