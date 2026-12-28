@@ -415,7 +415,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   // caldaietta ACS sul balcone sud (posizione ipotizzata)
   rr(g,2.80,10.05,3.20,10.35,'#fff',BS,.4);
   el(g,'text',Object.assign({x:X(3.27),y:Z(10.22),class:'t',fill:BS},W),'caldaietta ACS');
-  el(g,'text',Object.assign({x:X(3.27),y:Z(10.42),class:'t',fill:BS},W),'(posizione ipotizzata)');
+  el(g,'text',Object.assign({x:X(3.27),y:Z(10.42),class:'t',fill:BS},W),'(resta quella che c\'è)');
   el(g,'text',Object.assign({x:X(3.00),y:Z(9.27),class:'t',fill:BS},W),'cucina: acqua fredda e calda');
   el(g,'text',Object.assign({x:X(9.72),y:Z(6.02),class:'t',fill:BS,'text-anchor':'end'},W),'colonna scarichi: accanto al water (da verificare)');
   el(g,'text',Object.assign({x:X(7.70),y:Z(4.36),class:'t',fill:BS,style:'font-size:2px'},W),'lavatrice');
@@ -425,7 +425,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
     const x0=X(-1.5)+i*62;el(g,'line',Object.assign({x1:x0,y1:Z(11.48)-.8,x2:x0+10,y2:Z(11.48)-.8},st()));
     el(g,'text',{x:x0+12,y:Z(11.48),class:'t',fill:BS},n)});
   el(g,'text',{x:X(-1.5)+190,y:Z(11.48),class:'t',fill:BS},'Tracce idriche: blu fredda e scarico, rosso calda');
-  el(g,'text',{x:X(-1.5),y:Z(11.72),class:'t',fill:'#555'},'Proposta da verificare con l\'idraulico. Ipotesi: caldaietta a inizio balcone (sinistra), tubi dal muro a x 3,0, poi lungo il muro sud fino a x 5,75.');
+  el(g,'text',{x:X(-1.5),y:Z(11.72),class:'t',fill:'#555'},'Proposta da verificare con l\'idraulico. Ipotesi: tubi dal muro a x 3,0, poi lungo il muro sud fino a x 5,75.');
   el(g,'text',{x:X(-1.5),y:Z(11.88),class:'t',fill:'#555'},'Non disegnati: gas e fumi, acqua fredda in ingresso alla caldaietta, scarico cucina (nel muro, vedi Impianti idraulici).');
 });
 // ---- impianto elettrico di tutta la casa, cucina esclusa (PROPOSTA). [stanza, tipo, x, z, quanti]
