@@ -438,8 +438,10 @@ const ELE=[
  ['Cabina','P',9.0,3.76,1],['Cabina','L',8.95,1.9,1],
  ['Bagno','P',7.22,4.00,1],['Bagno','P',7.66,5.67,2],['Bagno','L',8.1,4.86,1],['Bagno','L',7.24,5.45,1],['Bagno','L',8.08,5.45,1],['Bagno','V',9.62,5.42,1],['Bagno','M',9.64,4.82,1],
  ['Balconi','P',7.75,-.42,1],['Balconi','L',4.31,-.75,1],['Balconi','E',3.12,-.78,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1],['Balconi','P',3.36,10.2,1]];
-// una presa di rete accanto a ogni presa a muro (balconi esclusi)
-ELE.filter(e=>e[1]=='P'&&e[0]!='Balconi').forEach(([r,,x,z])=>{const v=[9.68,1.37,5.47].includes(x);ELE.push([r,'R',v?x:x+.17,v?z+.17:z,r=='Living'&&x==9.68?2:1])});
+// una presa di rete accanto a ogni punto presa, balconi compresi
+ELE.filter(e=>e[1]=='P').forEach(([r,,x,z])=>{const v=[9.68,1.37,5.47].includes(x);ELE.push([r,'R',v?x:x+.17,v?z+.17:z,r=='Living'&&x==9.68?2:1])});
+// cucina: accanto alle prese dello schema (cortesia x2, lavastoviglie, forno e microonde, frigo)
+[[2.62,6.75,1],[2.62,8.66,1],[2.62,7.86,1],[4.27,5.95,2],[4.87,5.95,1]].forEach(([x,z,n])=>ELE.push(['Cucina','R',x,z,n]));
 // disegna solo i tipi richiesti; leg = voci di legenda [tipo, testo, colonna, riga]
 function disElettrico(g,tipi,leg){
   const T=(x,y,t,c,sz=2)=>el(g,'text',{x,y:y+sz*.36,'text-anchor':'middle',style:`font:700 ${sz}px sans-serif`,fill:c},t);
