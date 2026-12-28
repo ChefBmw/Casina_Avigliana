@@ -11,10 +11,12 @@ iframe{flex:1;min-height:0;width:100%;border:0}
 @media(max-width:900px){#bar{padding-right:12px}#bar small{display:none}}
 </style></head><body>
 <div id="bar"><b>Cianografie</b>
-<button class="fix" disabled>1 · Piantina su carta millimetrata</button>
-<button data-k="impel,impelc">+ Impianti elettrici</button>
-<button data-k="idrint,impidr">+ Impianti idraulici</button>
-<small>Accendi i lucidi uno sopra l'altro</small></div>
+<button class="fix" disabled>1 · Piantina</button>
+<button data-k="impel,elprese">+ Elettrico</button>
+<button data-k="elluci">+ Luci</button>
+<button data-k="elrete">+ Rete e TV</button>
+<button data-k="elclima">+ Condizionatore</button>
+<button data-k="idrint,impidr">+ Idraulico</button></div>
 <iframe id="f" src="piantina.html?cian=1" title="Piantina"></iframe>
 <script>
 const f=document.getElementById('f'),bt=[...document.querySelectorAll('button[data-k]')];
@@ -22,4 +24,4 @@ function invia(){const on=bt.filter(b=>b.classList.contains('on')).flatMap(b=>b.
 bt.forEach(b=>b.onclick=()=>{b.classList.toggle('on');invia()});
 f.addEventListener('load',invia);
 window.stampaPdf=()=>{f.contentWindow.focus();f.contentWindow.print()};
-</script><script src="nav.js?v=8"></script></body></html>
+</script><script src="nav.js?v=9"></script></body></html>
