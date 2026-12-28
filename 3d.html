@@ -124,6 +124,8 @@ function build(){
   for(let i=i0+2;i<data.length;i+=6){data[i]=-.14-data[i];data[i-2]-=.39;} // sul muro opposto, accanto alla porta
   for(let i=i0;i<data.length;i+=6)data[i]+=.10; // lavabi spostati di 10 cm per la colonna
   box(6.71,5.53,6.91,5.73,0,Math.min(h,2.9),[.78,.80,.76]); // colonna 20x20 accanto ai lavabi
+  // specchi sopra i lavabi
+  if(h>1.1)for(const x of [6.92,7.76])box(x,5.69,x+.64,5.73,1.00,Math.min(1.90,h),[.72,.82,.88]);
   // wc e bidet 36x53 (misure tipiche)
   for(const [x,wc] of [[8.68,false],[9.24,true]]){
     const part=(dx,a,b,y1,y2,c)=>box(x+dx,5.73-b,x+.36-dx,5.73-a,y1,y2,c);
