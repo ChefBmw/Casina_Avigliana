@@ -97,8 +97,8 @@ function drawImp(){
   wall(x2,L2,0,'Parete colonne');
   R_(x2,L2,0,0,.65,0,2.20,'#e3dfd6','angolo');R_(x2,L2,0,.65,1.25,0,2.20,'#e3dfd6','dispensa');
   R_(x2,L2,0,1.25,1.85,0,2.20,'#e3dfd6','');R_(x2,L2,0,1.85,2.45,0,2.20,'#e3dfd6','frigo');
-  R_(x2,L2,0,1.30,1.80,.75,1.33,'#bfc5ca','forno inf.');R_(x2,L2,0,1.30,1.80,1.40,1.82,'#bfc5ca','forno sup.');
-  pt(x2,L2,0,1.55,.25,'P/Forno inf.','s',1);pt(x2,L2,0,2.15,.25,'P/Frigo','s',0,24);pt(x2,L2,0,1.55,1.80,'P/Forno sup.','s',1);
+  R_(x2,L2,0,1.30,1.80,.75,1.33,'#bfc5ca','forno');R_(x2,L2,0,1.30,1.80,1.40,1.82,'#bfc5ca','microonde');
+  pt(x2,L2,0,1.55,.25,'P/Forno','s',1);pt(x2,L2,0,2.15,.25,'P/Frigo','s',0,24);pt(x2,L2,0,1.55,1.80,'P/Microonde','s',1);
   quotes();
   o+='<text x="60" y="715" font-size="12" fill="#555">Quote in cm. h = altezza da terra. Distanze dall\'angolo tra le due pareti. Dal disegno del mobiliere (rif. Putero). Altezze acqua e scarico stimate dalla scala del disegno (non quotate). Mobili stimati.</text>';
   const pan='<div id="imlv" style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 4px 10px;font-size:14px">'+IMN.map(([k,t])=>'<label style="cursor:pointer"><input type="checkbox" data-k="'+k+'"'+(IM[k]?' checked':'')+'> '+t+'</label>').join('')+'</div>';
@@ -130,7 +130,7 @@ function cornerSvg(){
   const rB=(x1,x2,y1,y2,f,t)=>{if(!IM.mobili)return;o+='<polygon points="'+pt([P(x1,y1,5.83),P(x2,y1,5.83),P(x2,y2,5.83),P(x1,y2,5.83)])+'" fill="'+f+'" stroke="#888"/>';if(t){const q=P((x1+x2)/2,(y1+y2)/2,5.83);o+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#555">'+t+'</text>'}};
   rA(5.83,6.43,0,2.20,'#e3dfd6','');rA(6.43,9.13,0,.90,'#eceae4','basi');rA(6.43,9.13,1.45,2.20,'#e3dfd6','pensili');rA(7.97,8.49,.10,.82,'#d6dadd','lavastov.');
   rB(2.52,3.17,0,2.20,'#e3dfd6','angolo');rB(3.17,3.77,0,2.20,'#e3dfd6','dispensa');rB(3.77,4.37,0,2.20,'#e3dfd6','');rB(4.37,4.97,0,2.20,'#e3dfd6','frigo');
-  rB(3.82,4.32,.75,1.33,'#bfc5ca','forno inf.');rB(3.82,4.32,1.40,1.82,'#bfc5ca','forno sup.');
+  rB(3.82,4.32,.75,1.33,'#bfc5ca','forno');rB(3.82,4.32,1.40,1.82,'#bfc5ca','microonde');
   // penisola (trasparente, come i mobili) e foro piano cottura
   if(IM.mobili){box(3.84,4.79,7.35,9.20,0,.90,'#d8d4cc','penisola');
   o+='<polygon points="'+pt([P(3.9265,.90,7.5165),P(4.4185,.90,7.5165),P(4.4185,.90,8.3235),P(3.9265,.90,8.3235)])+'" fill="#444" fill-opacity=".35" stroke="#222" stroke-dasharray="4 3"/>';
@@ -142,7 +142,7 @@ function cornerSvg(){
   const led=(x,h,z,t,lf)=>{if(!IM.led)return;const q=P(x,h,z),f=P(x,0,z);o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#a88a00" stroke-dasharray="3 3"/><path d="M'+(q[0]-9)+' '+q[1]+' L'+q[0]+' '+(q[1]-8)+' L'+(q[0]+9)+' '+q[1]+' L'+q[0]+' '+(q[1]+8)+' Z" fill="#ffe766" stroke="#a88a00" stroke-width="2"/>'+lab(q,t+' · '+Math.round(h*100),'#7a6200',lf)};
   sock(2.52,1.10,6.58,'P/Cortesia',1);sock(2.52,1.10,8.83,'P/Cortesia',1);led(2.52,1.80,6.73,'Fili LED',1);
   sock(2.52,.25,7.68,'P/LVST',1);wat(2.52,.44,7.48,'Scarico',1,16);wat(2.52,.55,7.38,'Acqua',0);wat(2.52,.55,7.58,'Acqua',1,-6);
-  sock(4.07,.25,5.83,'P/Forno inf.');sock(4.67,.25,5.83,'P/Frigo');sock(4.07,1.80,5.83,'P/Forno sup.');
+  sock(4.07,.25,5.83,'P/Forno');sock(4.67,.25,5.83,'P/Frigo');sock(4.07,1.80,5.83,'P/Microonde');
   // penisola: uscita elettrica (indicativa) e linea dal quadro cucina
   if(IM.prese){
     const xp=4.10,zp=8.45,a=P(xp,0,zp),b=P(xp,0,6.20),c2=P(4.27,0,5.83);
