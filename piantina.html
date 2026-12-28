@@ -182,6 +182,7 @@ layer('porte','Porte (bagno, camera 1, camera 2)',g=>{
     el(g,'path',{d:`M${X(hx+o*w)} ${Z(hz)}A${w*K} ${w*K} 0 0 ${o<0?1:0} ${X(hx)} ${Z(hz-w)}`,fill:'none',stroke:'#333','stroke-width':.2,'stroke-dasharray':'1 .8'});
     anta(hx,hz,hx,hz-w);
   }
+  [["0,94",3.71,4.12,4.65,4.12],["0,71",5.60,4.12,6.31,4.12],["0,80",6.58,4.28,6.58,5.08],["0,95",8.12,.525,8.12,1.475],["0,95",8.12,2.425,8.12,3.375]].forEach(q=>dimLine(g,[...q,'#0b6b2c']));
 });
 layer('cucina','Cucina (basi, lavello)',g=>{
   const X0=2.52;
