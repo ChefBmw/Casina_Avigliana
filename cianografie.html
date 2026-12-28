@@ -1,14 +1,14 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cianografie</title>
 <style>
 body{margin:0;font:15px system-ui,sans-serif;background:#e9e6df;color:#222}
-#bar{position:fixed;left:0;right:0;top:0;min-height:54px;background:#0d2f6b;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 120px 6px 12px;z-index:5;box-shadow:0 2px 8px #0005}
+#bar{position:fixed;left:0;right:0;top:0;min-height:54px;background:#0d2f6b;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 250px 6px 12px;z-index:5;box-shadow:0 2px 8px #0005}
 #bar b{margin-right:8px;font-size:17px}
 #bar button{font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:20px;border:2px solid #9fc3ff;background:transparent;color:#cfe2ff;cursor:pointer}
 #bar button.on{background:#fff;color:#0d2f6b;border-color:#fff}
 #bar button.fix{cursor:default;background:#fff;color:#0d2f6b;border-color:#fff;opacity:.85}
 #bar small{color:#9fc3ff;margin-left:auto}
 iframe{position:absolute;top:54px;left:0;width:100%;height:calc(100% - 54px);border:0}
-@media(max-width:700px){#bar{padding-right:12px}#bar small{display:none}}
+@media(max-width:900px){#bar{padding-right:12px}#bar small{display:none}}
 </style></head><body>
 <div id="bar"><b>Cianografie</b>
 <button class="fix" disabled>1 · Piantina su carta millimetrata</button>
@@ -21,4 +21,5 @@ const f=document.getElementById('f'),bt=[...document.querySelectorAll('button[da
 function invia(){const on=bt.filter(b=>b.classList.contains('on')).flatMap(b=>b.dataset.k.split(','));f.contentWindow.postMessage({cian:on},'*')}
 bt.forEach(b=>b.onclick=()=>{b.classList.toggle('on');invia()});
 f.addEventListener('load',invia);
+window.stampaPdf=()=>{f.contentWindow.focus();f.contentWindow.print()};
 </script><script src="nav.js?v=5"></script></body></html>

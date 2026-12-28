@@ -454,6 +454,9 @@ function profilo(n){LAYERS.forEach(([k])=>ON[k]=PF[n].includes(k));showRoom=show
   document.getElementById('mc').textContent=showRoom?'Nascondi misure camere':'Misure camere';document.getElementById('mis').textContent=showMob?'Nascondi misure mobili':'Misure mobili';build();draw()}
 document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>profilo(b.dataset.p));
 onresize=draw;reset();profilo('Arredi');
+(function(){const i=document.createElement('img');i.id='pimg';i.alt='Modello 3D';document.body.appendChild(i);
+ const st=document.createElement('style');st.textContent='#pimg{display:none}@page{size:A4 landscape;margin:8mm}@media print{body>*:not(#pimg){display:none!important}#pimg{display:block!important;width:100%;max-height:185mm;object-fit:contain;margin:0 auto}html,body{height:auto;overflow:visible}}';document.head.appendChild(st);
+ const prep=()=>{draw();i.src=cv.toDataURL('image/png')};addEventListener('beforeprint',prep);window.stampaPdf=()=>{prep();setTimeout(()=>print(),200)};})();
 
 </script><script src="nav.js?v=2"></script>
 </body></html>

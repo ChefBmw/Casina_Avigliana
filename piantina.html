@@ -14,6 +14,8 @@ body.po #pan{display:block}
 #pan input[type=range]{width:70px}
 #wrap{position:absolute;top:44px;left:0;right:0;bottom:0;overflow:auto;touch-action:pan-x pan-y}
 svg{display:block;margin:auto;background:#fff;box-shadow:0 0 8px #0004}
+@page{size:A3 portrait;margin:8mm}
+@media print{#top,#pan{display:none!important}body{background:#fff}#wrap{position:static!important;overflow:visible!important}svg{width:100%!important;height:auto!important;box-shadow:none;margin:0}}
 .t{font:2.6px sans-serif}
 </style></head><body>
 <div id="top"><button id="mb">☰</button><b>Piantina millimetrata 1:50</b>
