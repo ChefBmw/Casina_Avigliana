@@ -395,7 +395,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   const C=pts=>{pl(pts,{stroke:RD,'stroke-width':.5,'stroke-dasharray':'2 1.2','stroke-linecap':'butt'});fine(pts)}; // acqua calda
   const S=pts=>pl(pts,{stroke:BS,'stroke-width':1,'stroke-dasharray':'.1 1.7'});                    // scarico
   // fasce delle tracce (larghezza in m)
-  band([[3.00,10.20],[3.00,9.45],[5.75,9.45],[5.75,4.80],[6.75,4.80]],.26);band([[6.75,4.90],[9.50,4.90]],.42);
+  band([[3.00,10.20],[3.00,9.45],[5.75,9.45],[5.75,4.80],[6.75,4.80]],.26);band([[6.75,4.90],[9.72,4.90]],.42);
   band([[3.00,9.45],[2.70,9.45],[2.70,7.48],[2.52,7.48]],.32);
   [[7.24,.30],[8.08,.30],[8.86,.26],[9.375,.20]].forEach(([x,w])=>band([[x,4.90],[x,5.50]],w));
   band([[8.45,4.80],[8.45,4.00]],.18);band([[9.10,5.05],[9.10,4.28],[8.75,4.28]],.12);band([[7.76,4.90],[7.76,4.05]],.20);
@@ -410,14 +410,14 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   F([[9.33,4.85],[9.33,5.40]]);S([[9.42,5.05],[9.42,5.50]]);
   F([[8.40,4.85],[8.40,4.05]]);C([[8.50,4.75],[8.50,4.05]]);S([[9.10,5.05],[9.10,4.28],[8.65,4.28]]);
   F([[7.50,4.85],[7.50,4.05]]);S([[7.62,5.05],[7.62,4.05]]);
-  S([[9.42,5.05],[6.85,5.05]]);
-  el(g,'polygon',{points:[[6.80,5.05],[6.93,4.97],[6.93,5.13]].map(([x,z])=>X(x)+','+Z(z)).join(' '),fill:BS});
+  S([[7.24,5.05],[9.62,5.05],[9.62,5.52]]);  // verso l'angolo accanto al water
+  el(g,'circle',{cx:X(9.62),cy:Z(5.62),r:1.9,fill:'#fff',stroke:BS,'stroke-width':.6});el(g,'text',{x:X(9.62),y:Z(5.62)+1.1,'text-anchor':'middle',style:'font:700 3px sans-serif',fill:BS},'?');
   // caldaietta ACS sul balcone sud (posizione ipotizzata)
   rr(g,2.80,10.05,3.20,10.35,'#fff',BS,.4);
   el(g,'text',Object.assign({x:X(3.27),y:Z(10.22),class:'t',fill:BS},W),'caldaietta ACS');
   el(g,'text',Object.assign({x:X(3.27),y:Z(10.42),class:'t',fill:BS},W),'(posizione ipotizzata)');
   el(g,'text',Object.assign({x:X(3.00),y:Z(9.27),class:'t',fill:BS},W),'cucina: acqua fredda e calda');
-  el(g,'text',Object.assign({x:X(6.66),y:Z(5.30),class:'t',fill:BS,'text-anchor':'end'},W),'scarichi bagno: verso colonna (da definire)');
+  el(g,'text',Object.assign({x:X(9.72),y:Z(6.02),class:'t',fill:BS,'text-anchor':'end'},W),'colonna scarichi: accanto al water (da verificare)');
   el(g,'text',Object.assign({x:X(7.70),y:Z(4.36),class:'t',fill:BS,style:'font-size:2px'},W),'lavatrice');
   el(g,'text',Object.assign({x:X(8.50),y:Z(4.52),class:'t',fill:BS},W),'doccia');
   // legenda e note
