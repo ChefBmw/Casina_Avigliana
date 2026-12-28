@@ -76,6 +76,7 @@ layer('murint','Muri interni',g=>{
   wall(g,'x',6.71,R,5.73,t,[],W);wall(g,'x',2.42,4.97,5.73,t,[],W);
   wall(g,'z',3.93,5.73,2.32,t,[[4.29,5.03]],W);wall(g,'z',3.93,5.73,6.71,t,[[4.28,5.08]],W);
   wall(g,'z',5.83,9.70,2.42,t,[],W);wall(g,'z',0,3.83,8.25,.12,[[1.0,2.9]],W);
+  rect(g,2.42,5.43,2.67,5.73,'#6d6d6d'); // pilastro accanto all'ingresso, non si tocca
   // arco 4,97-6.71
   el(g,'path',{d:`M${X(4.97)} ${Z(5.73)}H${X(6.71)}`,stroke:'#222','stroke-width':.25,'stroke-dasharray':'1 1'});
 });
