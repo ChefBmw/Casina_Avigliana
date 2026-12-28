@@ -457,7 +457,7 @@ const lab=document.getElementById('lab');
 let yaw,pitch,dist,PX=0,PZ=0,ZF=1;
 function reset(){yaw=.35;pitch=.95;dist=1}
 function draw(){
-  const w=innerWidth,h=innerHeight,dp=devicePixelRatio||1;
+  const w=innerWidth,h=innerHeight,dp=Math.min(Math.max(devicePixelRatio||1,2),3,4096/Math.max(w,1));
   cv.width=w*dp;cv.height=h*dp;gl.viewport(0,0,cv.width,cv.height);
   gl.clearColor(.914,.902,.875,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const asp=w/h,f=2.4*ZF,D=Math.max(22,22/asp*1.05)*dist;
