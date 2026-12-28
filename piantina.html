@@ -362,7 +362,7 @@ layer('impel','Impianti elettrici',g=>{
   // cavo indicativo dalla X alla presa P/Forno inf. (sotto il pavimento, percorso da definire)
   el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(6.2)}H${X(4.07)}V${Z(5.83)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
   el(g,'text',{x:X(xp)-1,y:Z(7.0),class:'t',fill:'#e0245e','text-anchor':'end'},'cavo 2,5 mm² (indicativo)');
-  el(g,'text',{x:X(-1.5),y:Z(11.2),class:'t'},'P=presa  L=fili LED  X=uscita elettrica penisola  (d=dall\'angolo, h=dal pavimento, cm)');
+  el(g,'text',{x:X(-1.5),y:Z(11.02),class:'t'},'P=presa  L=fili LED  X=uscita elettrica penisola  (d=dall\'angolo, h=dal pavimento, cm)');
 });
 layer('impidr','Impianti idraulici',g=>{
   puntiMuro(g,IC.idr,4);
@@ -428,6 +428,34 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   el(g,'text',{x:X(-1.5),y:Z(11.72),class:'t',fill:'#555'},'Proposta da verificare con l\'idraulico. Ipotesi: caldaietta a inizio balcone (sinistra), tubi dal muro a x 3,0, poi lungo il muro sud fino a x 5,75.');
   el(g,'text',{x:X(-1.5),y:Z(11.88),class:'t',fill:'#555'},'Non disegnati: gas e fumi, acqua fredda in ingresso alla caldaietta, scarico cucina (nel muro, vedi Impianti idraulici).');
 });
+// ---- impianto elettrico di tutta la casa, cucina esclusa (PROPOSTA). [stanza, tipo, x, z, quanti]
+const ELE=[
+ ['Corridoio','P',3.35,5.68,1],['Corridoio','P',5.12,3.99,1],['Corridoio','L',3.6,4.75,1],['Corridoio','L',5.75,4.75,1],['Corridoio','Q',2.95,4.02,1],['Corridoio','C',2.49,4.08,1],
+ ['Living','P',9.68,8.75,3],['Living','T',9.68,8.42,1],['Living','P',6.87,5.92,1],['Living','P',9.32,5.92,1],['Living','P',5.12,9.62,1],['Living','P',6.5,9.62,1],['Living','P',8.65,9.62,1],['Living','L',6.155,8.05,1],['Living','L',8.06,7.05,1],['Living','A',5.78,9.59,1],['Living','M',7.58,9.60,1],
+ ['Cucina','L',3.4,7.1,1],['Cucina','S',4.6,7.75,1],['Cucina','S',4.6,8.28,1],['Cucina','S',4.6,8.81,1],['Cucina','M',3.97,9.60,1],
+ ['Camera 1','P',1.37,1.65,3],['Camera 1','T',1.37,1.98,1],['Camera 1','P',2.65,3.76,3],['Camera 1','T',2.98,3.76,1],['Camera 1','P',3.25,.07,2],['Camera 1','L',3.1,1.9,1],['Camera 1','M',4.31,.10,1],
+ ['Camera 2','P',5.47,.55,2],['Camera 2','P',5.47,2.85,2],['Camera 2','P',7.65,.07,1],['Camera 2','P',7.75,3.76,1],['Camera 2','L',7.2,1.7,1],['Camera 2','L',5.75,.55,1],['Camera 2','L',5.75,2.85,1],['Camera 2','M',6.67,.10,1],
+ ['Cabina','P',9.0,3.76,1],['Cabina','L',8.95,1.9,1],
+ ['Bagno','P',7.22,4.00,1],['Bagno','P',7.66,5.67,2],['Bagno','L',8.1,4.86,1],['Bagno','L',7.24,5.45,1],['Bagno','L',8.08,5.45,1],['Bagno','V',9.62,5.42,1],['Bagno','M',9.64,4.82,1],
+ ['Balconi','P',5.55,-.42,1],['Balconi','L',5.55,-.75,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1],['Balconi','P',3.36,10.2,1]];
+layer('impelc','Impianto elettrico casa (proposta)',g=>{
+  const T=(x,y,t,c,sz=2)=>el(g,'text',{x,y:y+sz*.36,'text-anchor':'middle',style:`font:700 ${sz}px sans-serif`,fill:c},t);
+  const B=(x,y,w,h,f,o={})=>el(g,'rect',Object.assign({x:x-w/2,y:y-h/2,width:w,height:h,fill:f,stroke:'#fff','stroke-width':.3,rx:.4},o));
+  const D=(k,x,y,n)=>{
+    if(k=='P'){el(g,'circle',{cx:x,cy:y,r:1.7,fill:'#d81b60',stroke:'#fff','stroke-width':.3});T(x,y,n,'#fff')}
+    if(k=='L'||k=='S'){const r=k=='S'?1.5:2;el(g,'circle',{cx:x,cy:y,r,fill:k=='S'?'#ff9800':'#ffeb3b',stroke:'#222','stroke-width':.3});const q=r*.7;el(g,'path',{d:`M${x-q} ${y-q}L${x+q} ${y+q}M${x-q} ${y+q}L${x+q} ${y-q}`,stroke:'#222','stroke-width':.3})}
+    if(k=='T'){B(x,y,3.4,3.2,'#1565c0');T(x,y,'TV','#fff',1.7)}
+    if(k=='Q'){B(x,y,4,3,'#37474f');T(x,y,'Q','#fff')}
+    if(k=='C'){B(x,y,3,3,'#00897b');T(x,y,'C','#fff')}
+    if(k=='V'){B(x,y,3,3,'#00897b');T(x,y,'V','#fff')}
+    if(k=='M'){B(x,y,3.4,3,'#6a1b9a');T(x,y,'M','#fff')}
+    if(k=='A'){B(x,y,16,4,'#0288d1');T(x,y,'CONDIZIONATORE','#fff',1.6)}
+  };
+  ELE.forEach(([,k,x,z,n])=>D(k,X(x),Z(z),n));
+  [['P','presa (numero = quante)'],['L','luce'],['S','luce appesa'],['T','TV e rete'],['M','motore tapparella'],['A','condizionatore'],['Q','quadro'],['C','citofono'],['V','aspiratore']].forEach(([k,t],i)=>{
+    const c=i%5,r=Math.floor(i/5),x=12+c*50,y=4+r*6;D(k=='A'?'M':k,x,y,1);if(k=='A'){B(x,y,4,3,'#0288d1')}
+    el(g,'text',{x:x+3.5,y:y+1,class:'t'},t)});
+});
 // ---- livelli dell'utente (disegno a mano sul lucido)
 const KEY='casina_lucidi_v1';
 let st={on:{},op:{},custom:[]};
@@ -445,11 +473,11 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr','idrint']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impelc','impidr','idrint']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
   'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo','living'],
-  'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr','idrint'],
+  'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impelc','impidr','idrint'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo2'&&k!='perst2')};
 // un solo tavolo alla volta, con le sue persone
 function unTavolo(on,k){
@@ -502,6 +530,7 @@ s.addEventListener('dblclick',()=>{if(!attivo)return;const c=LV[attivo].custom;i
 function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[attivo].g,'polyline',{points:cur.map(p=>X(p[0])+','+Z(p[1])).join(' '),fill:'none',stroke:'#e67e22','stroke-width':.5})}
 if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].custom)st.on[k]=PF['Arredi'].includes(k)}
 if(st.on.orig===undefined)st.on.orig=false;
+if(st.on.impelc===undefined)st.on.impelc=false;
 if(st.on.tavolo2===undefined)st.on.tavolo2=false;
 for(const k of ['persone','perst1','perst2'])if(st.on[k]===undefined)st.on[k]=false;
 if(st.on.tavolo2)unTavolo(st.on,'tavolo2');else st.on.perst2=false;
