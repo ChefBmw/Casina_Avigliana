@@ -16,12 +16,17 @@ iframe{flex:1;min-height:0;width:100%;border:0}
 <button data-k="elluci">+ Luci</button>
 <button data-k="elrete">+ Rete e TV</button>
 <button data-k="elclima">+ Condizionatore</button>
-<button data-k="idrint,impidr">+ Idraulico</button></div>
+<button data-k="idrint,impidr">+ Idraulico</button>
+<button id="tutti">Tutti</button></div>
 <iframe id="f" src="piantina.html?cian=1" title="Piantina"></iframe>
 <script>
 const f=document.getElementById('f'),bt=[...document.querySelectorAll('button[data-k]')];
 function invia(){const on=bt.filter(b=>b.classList.contains('on')).flatMap(b=>b.dataset.k.split(','));f.contentWindow.postMessage({cian:on},'*')}
-bt.forEach(b=>b.onclick=()=>{b.classList.toggle('on');invia()});
+const tt=document.getElementById('tutti');
+const segna=()=>{const t=bt.every(b=>b.classList.contains('on'));tt.classList.toggle('on',t);tt.textContent=t?'Togli tutti':'Tutti'};
+bt.forEach(b=>b.onclick=()=>{b.classList.toggle('on');segna();invia()});
+tt.onclick=()=>{const t=!tt.classList.contains('on');bt.forEach(b=>b.classList.toggle('on',t));segna();invia()};
+if(/[?&]tutti/.test(location.search))tt.onclick();
 f.addEventListener('load',invia);
 window.stampaPdf=()=>{f.contentWindow.focus();f.contentWindow.print()};
-</script><script src="nav.js?v=9"></script></body></html>
+</script><script src="nav.js?v=10"></script></body></html>
