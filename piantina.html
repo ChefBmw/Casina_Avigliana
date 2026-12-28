@@ -252,6 +252,32 @@ layer('tvb','TV sul braccio, tirata verso il divano (frontale)',g=>{
   el(g,'line',{x1:X(B[0]),y1:Z(B[1]),x2:X(S[0]),y2:Z(S[1]),stroke:'#b3261e','stroke-width':.15,'stroke-dasharray':'1.5 1'});
   el(g,'text',{x:X(B[0]-.55),y:Z(zc+.62),class:'t'},'TV su braccio');
 });
+
+// persone alte 1,75 m, viste dall'alto (misure in metri, scala K)
+const SHIRT=['#c0504d','#4f81bd','#6aa84f','#e0a526','#8e6bb5','#d17a3c','#3d9aa1','#b5456b'];
+function persPlan(g,cx,cz,face,kind,i=0){
+  const sh=SHIRT[i%8],PN='#3a3f4f',SK='#e0b48f',HR=['#4a3321','#2b2b2b','#8a6a3a'][i%3];
+  const q=el(g,'g',{});
+  const R=(x1,y1,x2,y2,f)=>el(q,'rect',{x:Math.min(x1,x2),y:Math.min(y1,y2),width:Math.abs(x2-x1),height:Math.abs(y2-y1),fill:f,stroke:'#222','stroke-width':.012});
+  const E=(cx_,cy,rx,ry,f)=>el(q,'ellipse',{cx:cx_,cy:cy,rx:rx,ry:ry,fill:f,stroke:'#222','stroke-width':.012});
+  if(kind=='lie'){ // sdraiato sulla schiena, testa a ovest (cx = punta della testa), 1,75 m
+    q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) scale(${K})`);
+    for(const s of [-1,1]){R(.90,s*.02,1.62,s*.17,PN);R(1.62,s*.02,1.75,s*.17,'#222');R(.40,s*.17,1.10,s*.25,sh)}
+    R(.29,-.17,.90,.17,sh);E(.40,0,.10,.23,sh);
+    E(.115,0,.115,.085,SK);E(.05,0,.06,.09,HR);
+    return}
+  q.setAttribute('transform',`translate(${X(cx)} ${Z(cz)}) rotate(${{'z+':0,'x-':90,'z-':180,'x+':270}[face]}) scale(${K})`);
+  if(kind=='sit'){
+    for(const s of [-1,1]){R(-.10,s*.02,.48,s*.17,PN);R(.38,s*.03,.62,s*.16,'#222');R(0,s*.17,.42,s*.25,sh)}
+    R(-.12,-.17,.10,.17,sh);
+    for(const s of [-1,1])R(-.08,s*.17,.02,s*.25,sh);
+  }else{
+    R(-.08,-.17,.18,.17,'#222');
+    for(const s of [-1,1])R(-.05,s*.17,.05,s*.25,sh);
+    R(-.11,-.17,.11,.17,sh);
+  }
+  E(0,0,.085,.085,SK);E(-.01,-.01,.085,.075,HR);
+}
 layer('tavolo','Tavolo 1 (6 posti)',g=>{
   rr(g,5.70,7.35,6.60,8.75,'#b9a98c','#555',.3);
   const seat=(x,z)=>rr(g,x,z,x+.45,z+.45,'#ece3d0','#777',.2);
@@ -268,6 +294,20 @@ layer('living','Salotto living (divano, tavolino)',g=>{
   rr(g,6.97,5.93,7.07,6.71,'#d9cfb8','#777',.2);rr(g,9.05,5.93,9.15,6.71,'#d9cfb8','#777',.2);
   for(const sx of [7.73,8.39])rr(g,sx-.005,5.83,sx+.005,6.71,'#777','#777',.1);
   el(g,'text',{x:X(7.2),y:Z(6.45),class:'t'},'divano');
+});
+layer('persone','Persone (divano, camere, penisola)',g=>{
+  [[7.40,6.28],[8.06,6.28],[8.72,6.28]].forEach(([x,z],i)=>persPlan(g,x,z,'z+','sit',i));     // divano living
+  persPlan(g,3.86,1.45,'x-','sit',3);                                                       // divano camera 1
+  persPlan(g,2.75,3.02,'z+','sit',4);                                                       // scrivania camera 1
+  persPlan(g,5.62,1.32,'x+','lie',5);persPlan(g,5.62,2.08,'x+','lie',6);                    // letto camera 2
+  persPlan(g,3.49,7.90,'x+','stand',7);                                                     // dietro la penisola
+});
+layer('perst1','Persone al Tavolo 1 (6)',g=>{
+  [[5.575,7.725,'x+'],[5.575,8.375,'x+'],[6.725,7.725,'x-'],[6.725,8.375,'x-'],[6.155,7.225,'z+'],[6.155,8.875,'z-']].forEach(([x,z,f],i)=>persPlan(g,x,z,f,'sit',i));
+});
+layer('perst2','Persone al Tavolo 2 (8)',g=>{
+  [6.17,6.97,7.77].forEach((x,i)=>{persPlan(g,x,7.345,'z+','sit',i);persPlan(g,x,8.795,'z-','sit',i+3)});
+  persPlan(g,5.545,8.07,'x+','sit',6);persPlan(g,8.395,8.07,'x-','sit',7);
 });
 layer('livingm','Misure living',g=>{
   [["1,40",6.15,7.35,6.15,8.75],["0,90",5.70,7.50,6.60,7.50],["2,18",6.97,6.30,9.15,6.30],["0,88",7.50,5.83,7.50,6.71],["2,44",6.71,6.95,9.15,6.95],["3,83",9.20,5.85,9.20,9.68],["4,36",4.79,6.85,9.15,6.85],["2,70",4.95,6.72,4.95,9.42]].forEach(q=>dimLine(g,[...q,'#b3261e']));
@@ -395,12 +435,12 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr','idrint']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','impidr','idrint']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
   'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr','idrint'],
-  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo2')};
+  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo2'&&k!='perst2')};
 function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}
 function riga(p,k){
   const L=LV[k],r=el(p,'div',{class:'r'});
@@ -447,6 +487,7 @@ function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[a
 if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].custom)st.on[k]=PF['Arredi'].includes(k)}
 if(st.on.orig===undefined)st.on.orig=false;
 if(st.on.tavolo2===undefined)st.on.tavolo2=false;
+for(const k of ['persone','perst1','perst2'])if(st.on[k]===undefined)st.on[k]=false;
 if(st.on.tvb===undefined)st.on.tvb=true;
 if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
 if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=k!='pavimenti'}
