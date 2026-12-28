@@ -320,7 +320,7 @@ layer('perst2','Persone al Tavolo 2 (8)',g=>{
   persPlan(g,5.545,8.07,'x+','sit',6);persPlan(g,8.395,8.07,'x-','kid',7);
 });
 layer('livingm','Misure living',g=>{
-  [["1,40",6.15,7.35,6.15,8.75],["0,90",5.70,7.50,6.60,7.50],["2,18",6.97,6.30,9.15,6.30],["0,88",7.50,5.83,7.50,6.71],["2,44",6.71,6.95,9.15,6.95],["3,83",9.20,5.85,9.20,9.68],["4,36",4.79,6.85,9.15,6.85],["2,70",4.95,6.72,4.95,9.42]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+  [["2,40",5.77,7.80,8.17,7.80],["0,90",7.95,7.62,7.95,8.52],["2,18",6.97,6.30,9.15,6.30],["0,88",7.50,5.83,7.50,6.71],["2,44",6.71,6.95,9.15,6.95],["3,83",9.20,5.85,9.20,9.68],["4,36",4.79,6.85,9.15,6.85],["2,70",4.95,6.72,4.95,9.42]].forEach(q=>dimLine(g,[...q,'#b3261e']));
 });
 // impianti: punti sul muro con quote dall'angolo (2,52 ; 5,83) e dal pavimento
 const IC={
@@ -498,9 +498,9 @@ let attivo=null;
 const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','elprese','elluci','elrete','elclima','impidr','idrint']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
-  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo','living'],
+  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo2','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','elprese','elluci','elrete','elclima','impidr','idrint'],
-  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo2'&&k!='perst2')};
+  'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo'&&k!='perst1')};
 // un solo tavolo alla volta, con le sue persone
 function unTavolo(on,k){
   const due=k=='tavolo2'||k=='perst2',uno=k=='tavolo'||k=='perst1';
@@ -555,6 +555,7 @@ if(st.on.orig===undefined)st.on.orig=false;
 for(const k of ['elprese','elluci','elrete','elclima'])if(st.on[k]===undefined)st.on[k]=false;
 if(st.on.tavolo2===undefined)st.on.tavolo2=false;
 for(const k of ['persone','perst1','perst2'])if(st.on[k]===undefined)st.on[k]=false;
+if(!st.tav2){st.tav2=1;st.on.tavolo2=true;st.on.tavolo=false;if(st.on.perst1){st.on.perst1=false;st.on.perst2=true}} // scelto il Tavolo 2
 if(st.on.tavolo2)unTavolo(st.on,'tavolo2');else st.on.perst2=false;
 if(st.on.tvb===undefined)st.on.tvb=true;
 if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
