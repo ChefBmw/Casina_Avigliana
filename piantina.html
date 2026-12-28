@@ -150,17 +150,17 @@ layer('bagno','Bagno',g=>{
   rr(g,6.71,5.53,6.91,5.73,'#c6ccc2');      // colonna 20x20
   // bidet e wc 36 x 53
   for(const [x,wc] of [[8.68,false],[9.24,true]]){rr(g,x,5.20,x+.36,5.73,Wh,'#555',.2);el(g,'ellipse',{cx:X(x+.18),cy:Z(5.45),rx:.13*K,ry:.17*K,fill:'#eef0f2',stroke:'#777','stroke-width':.15});if(wc)rr(g,x+.04,5.26,x+.32,5.63,'none','#999',.1)}
-  // mobile lavatrice 0,65 x 0,68, doccia 1,00 x 0,70, mobiletto 0,35 x 0,40
-  rr(g,7.60,3.93,8.25,4.61,'#eceae6','#444',.3);for(let z=4.0;z<4.58;z+=.06)el(g,'line',{x1:X(7.62),y1:Z(z),x2:X(8.23),y2:Z(z),stroke:'#b9b4aa','stroke-width':.12});
-  rr(g,7.40,3.93,7.60,4.43,'#85878a','#444',.3);for(const z of [4.08,4.25])el(g,'line',{x1:X(7.41),y1:Z(z),x2:X(7.59),y2:Z(z),stroke:'#444','stroke-width':.12});  // porta detersivi 0,20 x 0,50
-  rr(g,8.25,3.93,9.25,4.63,'#dfe9ef','#444',.3);el(g,'circle',{cx:X(8.75),cy:Z(4.28),r:.02*K,fill:'#444'});  // doccia 1,00 x 0,70
+  // mobile lavatrice 0,65 x 0,68, doccia 1,20 x 0,70, mobiletto 0,35 x 0,40
+  rr(g,7.40,3.93,8.05,4.61,'#eceae6','#444',.3);for(let z=4.0;z<4.58;z+=.06)el(g,'line',{x1:X(7.42),y1:Z(z),x2:X(8.03),y2:Z(z),stroke:'#b9b4aa','stroke-width':.12});
+  rr(g,7.20,3.93,7.40,4.43,'#85878a','#444',.3);for(const z of [4.08,4.25])el(g,'line',{x1:X(7.21),y1:Z(z),x2:X(7.39),y2:Z(z),stroke:'#444','stroke-width':.12});  // porta detersivi 0,20 x 0,50
+  rr(g,8.05,3.93,9.25,4.63,'#dfe9ef','#444',.3);el(g,'circle',{cx:X(8.65),cy:Z(4.28),r:.02*K,fill:'#444'});  // doccia 1,20 x 0,70
   rr(g,9.27,3.93,9.62,4.33,'#8c8c8c');
   // termosifone
   rr(g,R-.12,4.08,R-.01,4.48,'#eeeef2','#888',.15);
   el(g,'text',{x:X(7.6),y:Z(4.85),class:'t'},'BAGNO');
 });
 layer('bagnom','Misure bagno',g=>{
-  [["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,65",7.60,4.30,8.25,4.30],["1,00",8.25,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5]].forEach(q=>dimLine(g,[...q,'#b3261e']));
+  [["1,50",6.91,5.45,8.41,5.45],["0,20",6.71,5.33,6.91,5.33],["WM 0,65",7.40,4.30,8.05,4.30],["1,20",8.05,4.85,9.25,4.85],["0,70",8.65,3.93,8.65,4.63],["0,36",8.68,5.1,9.04,5.1],["0,36",9.24,5.1,9.6,5.1],["0,53",9.67,5.2,9.67,5.73],["0,35",9.27,4.5,9.62,4.5]].forEach(q=>dimLine(g,[...q,'#b3261e']));
 });
 layer('porte','Porte (bagno, camera 1, camera 2)',g=>{
   const AN='#33363a',GL='#c9ccd0';
@@ -353,8 +353,8 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   F([[7.99,4.85],[7.99,5.40]]);C([[8.17,4.75],[8.17,5.40]]);S([[8.08,5.05],[8.08,5.50]]);
   F([[8.77,4.85],[8.77,5.40]]);C([[8.95,4.75],[8.95,5.40]]);S([[8.86,5.05],[8.86,5.50]]);
   F([[9.33,4.85],[9.33,5.40]]);S([[9.42,5.05],[9.42,5.50]]);
-  F([[8.40,4.85],[8.40,4.05]]);C([[8.50,4.75],[8.50,4.05]]);S([[9.10,5.05],[9.10,4.28],[8.75,4.28]]);
-  F([[7.70,4.85],[7.70,4.05]]);S([[7.82,5.05],[7.82,4.05]]);
+  F([[8.40,4.85],[8.40,4.05]]);C([[8.50,4.75],[8.50,4.05]]);S([[9.10,5.05],[9.10,4.28],[8.65,4.28]]);
+  F([[7.50,4.85],[7.50,4.05]]);S([[7.62,5.05],[7.62,4.05]]);
   S([[9.42,5.05],[6.85,5.05]]);
   el(g,'polygon',{points:[[6.80,5.05],[6.93,4.97],[6.93,5.13]].map(([x,z])=>X(x)+','+Z(z)).join(' '),fill:BS});
   // caldaietta ACS sul balcone sud (posizione ipotizzata)
@@ -363,8 +363,8 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   el(g,'text',Object.assign({x:X(3.27),y:Z(10.42),class:'t',fill:BS},W),'(posizione ipotizzata)');
   el(g,'text',Object.assign({x:X(3.00),y:Z(9.27),class:'t',fill:BS},W),'cucina: acqua fredda e calda');
   el(g,'text',Object.assign({x:X(6.66),y:Z(5.30),class:'t',fill:BS,'text-anchor':'end'},W),'scarichi bagno: verso colonna (da definire)');
-  el(g,'text',Object.assign({x:X(7.90),y:Z(4.36),class:'t',fill:BS,style:'font-size:2px'},W),'lavatrice');
-  el(g,'text',Object.assign({x:X(8.60),y:Z(4.52),class:'t',fill:BS},W),'doccia');
+  el(g,'text',Object.assign({x:X(7.70),y:Z(4.36),class:'t',fill:BS,style:'font-size:2px'},W),'lavatrice');
+  el(g,'text',Object.assign({x:X(8.50),y:Z(4.52),class:'t',fill:BS},W),'doccia');
   // legenda e note
   [['acqua fredda',F0=>({stroke:BL,'stroke-width':.5})],['acqua calda',F0=>({stroke:RD,'stroke-width':.5,'stroke-dasharray':'2 1.2'})],['scarico',F0=>({stroke:BS,'stroke-width':1,'stroke-dasharray':'.1 1.7','stroke-linecap':'round'})]].forEach(([n,st],i)=>{
     const x0=X(-1.5)+i*62;el(g,'line',Object.assign({x1:x0,y1:Z(11.48)-.8,x2:x0+10,y2:Z(11.48)-.8},st()));
