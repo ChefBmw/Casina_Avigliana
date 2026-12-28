@@ -466,7 +466,7 @@ function disElettrico(g,tipi,leg){
   };
   // tubi del condizionatore: dal living al balcone nord, nella traccia del muro tolto
   const tubi=(d)=>{el(g,'path',{d,fill:'none',stroke:'#fff','stroke-width':2.2});el(g,'path',{d,fill:'none',stroke:'#0288d1','stroke-width':1.2,'stroke-dasharray':'3 1'})};
-  if(tipi.includes('Z'))el(g,'path',{d:`M${X(5.78)} ${Z(9.65)}V${Z(10.84)}H${X(8.88)}V${Z(10.14)}H${X(10.24)}V${Z(10.02)}`,stroke:'#0d47a1','stroke-width':1,'stroke-dasharray':'.1 1.7','stroke-linecap':'round',fill:'none'});
+  if(tipi.includes('Z'))el(g,'path',{d:`M${X(5.78)} ${Z(9.65)}V${Z(10.12)}H${X(10.24)}V${Z(10.02)}`,stroke:'#0d47a1','stroke-width':1,'stroke-dasharray':'.1 1.7','stroke-linecap':'round',fill:'none'});
   if(tipi.includes('A'))tubi(`M${X(5.57)} ${Z(9.55)}V${Z(3.88)}H${X(5.24)}V${Z(.14)}H${X(3.12)}V${Z(-.45)}`);
   ELE.forEach(([,k,x,z,n])=>{if(tipi.includes(k))D(k,X(x),Z(z),n)});
   leg.forEach(([k,t,c,r])=>{
