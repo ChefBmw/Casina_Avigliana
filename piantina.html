@@ -340,7 +340,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   band([[3.00,10.20],[3.00,9.45],[5.75,9.45],[5.75,4.80],[6.75,4.80]],.26);band([[6.75,4.90],[9.50,4.90]],.42);
   band([[3.00,9.45],[2.70,9.45],[2.70,7.48],[2.52,7.48]],.32);
   [[7.24,.30],[8.08,.30],[8.86,.26],[9.375,.20]].forEach(([x,w])=>band([[x,4.90],[x,5.50]],w));
-  band([[8.45,4.80],[8.45,4.60]],.18);band([[9.10,5.05],[9.10,4.28],[8.75,4.28]],.12);band([[7.76,4.90],[7.76,4.05]],.20);
+  band([[8.45,4.80],[8.45,4.00]],.18);band([[9.10,5.05],[9.10,4.28],[8.75,4.28]],.12);band([[7.76,4.90],[7.76,4.05]],.20);
   // tronco dalla caldaietta (balcone sud) fino al bagno, passa dall'arco e dalla porta del bagno
   F([[3.05,10.20],[3.05,9.55],[5.80,9.55],[5.80,4.85],[9.33,4.85]]);C([[2.95,10.20],[2.95,9.35],[5.70,9.35],[5.70,4.75],[8.95,4.75]]);
   // ramo cucina: sotto le basi, fino ai punti acqua sul muro del lavello (x 2,52)
@@ -350,7 +350,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   F([[7.99,4.85],[7.99,5.40]]);C([[8.17,4.75],[8.17,5.40]]);S([[8.08,5.05],[8.08,5.50]]);
   F([[8.77,4.85],[8.77,5.40]]);C([[8.95,4.75],[8.95,5.40]]);S([[8.86,5.05],[8.86,5.50]]);
   F([[9.33,4.85],[9.33,5.40]]);S([[9.42,5.05],[9.42,5.50]]);
-  F([[8.40,4.85],[8.40,4.60]]);C([[8.50,4.75],[8.50,4.60]]);S([[9.10,5.05],[9.10,4.28],[8.75,4.28]]);
+  F([[8.40,4.85],[8.40,4.05]]);C([[8.50,4.75],[8.50,4.05]]);S([[9.10,5.05],[9.10,4.28],[8.75,4.28]]);
   F([[7.70,4.85],[7.70,4.05]]);S([[7.82,5.05],[7.82,4.05]]);
   S([[9.42,5.05],[6.85,5.05]]);
   el(g,'polygon',{points:[[6.80,5.05],[6.93,4.97],[6.93,5.13]].map(([x,z])=>X(x)+','+Z(z)).join(' '),fill:BS});
@@ -361,7 +361,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
   el(g,'text',Object.assign({x:X(3.00),y:Z(9.27),class:'t',fill:BS},W),'cucina: acqua fredda e calda');
   el(g,'text',Object.assign({x:X(6.66),y:Z(5.30),class:'t',fill:BS,'text-anchor':'end'},W),'scarichi bagno: verso colonna (da definire)');
   el(g,'text',Object.assign({x:X(7.90),y:Z(4.36),class:'t',fill:BS,style:'font-size:2px'},W),'lavatrice');
-  el(g,'text',Object.assign({x:X(8.62),y:Z(4.12),class:'t',fill:BS},W),'doccia');
+  el(g,'text',Object.assign({x:X(8.60),y:Z(4.52),class:'t',fill:BS},W),'doccia');
   // legenda e note
   [['acqua fredda',F0=>({stroke:BL,'stroke-width':.5})],['acqua calda',F0=>({stroke:RD,'stroke-width':.5,'stroke-dasharray':'2 1.2'})],['scarico',F0=>({stroke:BS,'stroke-width':1,'stroke-dasharray':'.1 1.7','stroke-linecap':'round'})]].forEach(([n,st],i)=>{
     const x0=X(-1.5)+i*62;el(g,'line',Object.assign({x1:x0,y1:Z(11.48)-.8,x2:x0+10,y2:Z(11.48)-.8},st()));
