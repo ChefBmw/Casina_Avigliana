@@ -359,9 +359,9 @@ layer('impel','Impianti elettrici',g=>{
   el(g,'text',{x:X((2.52+xp)/2),y:Z(zp)-1,class:'t',fill:'#c00','text-anchor':'middle'},`A ≈ ${Math.round(A*100)} dal muro lavello`);
   el(g,'text',{x:X(xp)+1,y:Z(7.0),class:'t',fill:'#c00'},`B ≈ ${Math.round(B*100)} dal muro colonne`);
   el(g,'text',{x:X(xp)+1.5,y:Z(zp)+3,class:'t',fill:'#c00'},'X uscita elettrica (indicativa)');
-  // cavo indicativo dalla X alla presa P/Forno inf. (sotto il pavimento, percorso da definire)
-  el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(6.2)}H${X(4.07)}V${Z(5.83)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
-  el(g,'text',{x:X(xp)-1,y:Z(7.0),class:'t',fill:'#e0245e','text-anchor':'end'},'cavo 2,5 mm² (indicativo)');
+  // linea dell'induzione dalla X al quadro cucina (sotto il pavimento, percorso da definire)
+  el(g,'path',{d:`M${X(xp)} ${Z(zp)}V${Z(6.2)}H${X(4.27)}V${Z(5.70)}`,stroke:'#e0245e','stroke-width':.4,'stroke-dasharray':'.8 .8',fill:'none'});
+  el(g,'text',{x:X(xp)-1,y:Z(7.0),class:'t',fill:'#e0245e','text-anchor':'end'},'linea induzione');
   el(g,'text',{x:X(-1.5),y:Z(11.02),class:'t'},'P=presa  L=fili LED  X=uscita elettrica penisola  (d=dall\'angolo, h=dal pavimento, cm)');
 });
 layer('impidr','Impianti idraulici',g=>{

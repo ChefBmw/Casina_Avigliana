@@ -262,10 +262,10 @@ function build(){
     const w2=(x,y,c,d)=>{if(y>h)return;box(x-.04,5.83,x+.04,5.84,y-.04,y+.04,c);IMP3.push([d,2.52,y,5.83,x,y,5.83],['h '+Math.round(y*100),x,0,5.83,x,y,5.83])};
     w1(6.58,1.10,PR,'75');w1(8.83,1.10,PR,'300');w1(6.73,1.80,PY,'90');w1(7.68,.25,PR,'185');w1(7.48,.44,PG,'165');w1(7.38,.55,PB,'155');w1(7.58,.55,PB,'175');
     w2(4.07,.25,PR,'155');w2(4.67,.25,PR,'215');w2(4.07,1.80,PR,'155');
-    { // uscita elettrica penisola (indicativa) e cavo 2,5 mm2 verso la presa del forno
+    { // uscita elettrica penisola (indicativa) e linea dal quadro cucina
       const PK=[.90,.45,.70],xp=4.10,zp=8.45;
       box(xp-.04,zp-.04,xp+.04,zp+.04,0,1.00,PR);
-      box(xp-.01,6.20,xp+.01,zp,0,.012,PK); box(4.06,5.83,4.08,6.20,0,.012,PK);
+      box(xp-.01,6.20,xp+.01,zp,0,.012,PK); box(4.10,6.19,4.27,6.21,0,.012,PK); box(4.26,5.83,4.28,6.21,0,.012,PK);
       IMP3.push(['A ~ 158 (indicativa)',2.52,.02,zp,xp,.02,zp],['B ~ 262 (indicativa)',xp,.02,5.83,xp,.02,zp]);
     }
   }
