@@ -14,8 +14,9 @@ body.po #pan{display:block}
 #pan input[type=range]{width:70px}
 #wrap{position:absolute;top:44px;left:0;right:0;bottom:0;overflow:auto;touch-action:pan-x pan-y}
 svg{display:block;margin:auto;background:#fff;box-shadow:0 0 8px #0004}
+@media(max-width:900px){#wrap{padding-bottom:56px}}
 @page{size:A3 portrait;margin:8mm}
-@media print{#top,#pan{display:none!important}body{background:#fff}#wrap{position:static!important;overflow:visible!important}svg{width:100%!important;height:auto!important;box-shadow:none;margin:0}}
+@media print{#top,#pan{display:none!important}body{background:#fff}#wrap{position:static!important;overflow:visible!important;padding:0!important}svg{width:100%!important;height:auto!important;box-shadow:none;margin:0}}
 .t{font:2.6px sans-serif}
 </style></head><body>
 <div id="top"><button id="mb">☰</button><b>Piantina millimetrata 1:50</b>
@@ -447,11 +448,17 @@ const PF={
   'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','impidr','idrint'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo2'&&k!='perst2')};
+// un solo tavolo alla volta, con le sue persone
+function unTavolo(on,k){
+  const due=k=='tavolo2'||k=='perst2',uno=k=='tavolo'||k=='perst1';
+  if(!on[k]||!(uno||due))return;
+  on.tavolo=uno;on.tavolo2=due;on[uno?'perst2':'perst1']=false;
+}
 function profilo(n){for(const k in LV){if(LV[k].fisso||LV[k].custom)continue;st.on[k]=PF[n].includes(k)}save();pannello();applica()}
 function riga(p,k){
   const L=LV[k],r=el(p,'div',{class:'r'});
   const cb=el(r,'input',{type:'checkbox'});cb.checked=L.fisso||st.on[k]!==false;cb.disabled=!!L.fisso;
-  cb.onchange=()=>{st.on[k]=cb.checked;save();applica()};
+  cb.onchange=()=>{st.on[k]=cb.checked;unTavolo(st.on,k);save();const y=pan.scrollTop;pannello();pan.scrollTop=y;applica()};
   el(r,'span',{},L.nome);
   if(!L.fisso){const rg=el(r,'input',{type:'range',min:10,max:100,value:st.op[k]??100});rg.oninput=()=>{st.op[k]=+rg.value;save();applica()}}
   if(L.custom){const b=el(r,'button',{},attivo==k?'✓':'✎');b.onclick=()=>{attivo=attivo==k?null:k;pannello();applica()}}
@@ -460,7 +467,7 @@ function pannello(){
   pan.innerHTML='';
   const pf=el(pan,'div',{class:'pf'});
   for(const n in PF){el(pf,'button',{},n).onclick=()=>profilo(n)}
-  el(pf,'button',{},'Ripristina vista').onclick=()=>{st.on={pavimenti:false};st.op={};profilo('Arredi');zoom(1/zm,0,0);document.getElementById('wrap').scrollTo(0,0)};
+  el(pf,'button',{},'Ripristina vista').onclick=()=>{st.on={pavimenti:false};st.op={};profilo('Arredi');intera()};
   for(const [nome,ks] of GR){
     const d=el(pan,'details',{open:''});el(d,'summary',{},nome);
     ks.forEach(k=>riga(d,k));
@@ -494,18 +501,20 @@ if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].cust
 if(st.on.orig===undefined)st.on.orig=false;
 if(st.on.tavolo2===undefined)st.on.tavolo2=false;
 for(const k of ['persone','perst1','perst2'])if(st.on[k]===undefined)st.on[k]=false;
+if(st.on.tavolo2)unTavolo(st.on,'tavolo2');else st.on.perst2=false;
 if(st.on.tvb===undefined)st.on.tvb=true;
 if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
 if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=k!='pavimenti'}
 // zoom con due dita (pinch) e Ctrl+rotella
 const wr=document.getElementById('wrap');let zm=1;
 function zoom(f,cx,cy){
-  const n=Math.min(4,Math.max(.4,zm*f));if(n==zm)return;
+  const n=Math.min(4,Math.max(.25,zm*f));if(n==zm)return;
   const r=s.getBoundingClientRect(),fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
   zm=n;s.setAttribute('width',1040*zm);s.setAttribute('height',1120*zm);
   const q=s.getBoundingClientRect();
   wr.scrollLeft+=q.left+fx*q.width-cx;wr.scrollTop+=q.top+fy*q.height-cy;
 }
+function intera(){zoom(Math.min(1,wr.clientWidth/1040)/zm,0,0);wr.scrollTo(0,0)} // tutta la larghezza a schermo
 let d0=0,z0=1;
 const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 wr.addEventListener('touchstart',e=>{if(e.touches.length==2){d0=dist(e.touches);z0=zm}},{passive:true});
@@ -520,6 +529,6 @@ if(new URLSearchParams(location.search).get('cian')){
   addEventListener('message',e=>{const d=e.data;if(d&&Array.isArray(d.cian)){
     for(const k in LV){if(!LV[k].fisso&&!LV[k].custom)st.on[k]=base(k)||d.cian.includes(k)}applica()}});
 }
-pannello();applica();
-</script><script>if(!/[?&]cian=1/.test(location.search)){const n=document.createElement('script');n.src='nav.js?v=2';document.body.appendChild(n)}</script>
+pannello();applica();intera();
+</script><script>if(!/[?&]cian=1/.test(location.search)){const n=document.createElement('script');n.src='nav.js?v=7';document.body.appendChild(n)}</script>
 </body></html>

@@ -14,6 +14,7 @@ button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;bac
 #lvp{position:fixed;left:240px;top:52px;background:#fff;border:1px solid #999;border-radius:8px;padding:8px 12px;display:none;z-index:6;max-height:70vh;overflow:auto}
 #lvp label{display:block;padding:3px 0;cursor:pointer}
 #nota{position:fixed;left:10px;bottom:8px;right:10px;font-size:12px}
+@media(max-width:900px){#nota{bottom:52px}}
 </style></head><body>
 <div id="tabs"><button id="hb" aria-label="Menu">☰</button></div>
 <canvas id="c"></canvas>
@@ -492,7 +493,11 @@ const zoom=k=>{dist=Math.min(2,Math.max(.35,dist*k))};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));draw()},{passive:false});
 (function(){const p=document.getElementById('lvp');
   p.innerHTML=LAYERS.map(([k,t])=>'<label><input type="checkbox" data-k="'+k+'"'+(ON[k]?' checked':'')+'> '+t+'</label>').join('');
-  p.onchange=e=>{ON[e.target.dataset.k]=e.target.checked;build();draw()};
+  p.onchange=e=>{const k=e.target.dataset.k;ON[k]=e.target.checked;
+    // un solo tavolo alla volta, con le sue persone
+    const due=k=='tavolo2'||k=='perst2',uno=k=='tavolo'||k=='perst1';
+    if(ON[k]&&(uno||due)){ON.tavolo=uno;ON.tavolo2=due;ON[uno?'perst2':'perst1']=false}
+    p.querySelectorAll('input').forEach(c=>c.checked=ON[c.dataset.k]);build();draw()};
   document.getElementById('hb').onclick=()=>{const b=document.getElementById('bar');b.classList.toggle('open');if(!b.classList.contains('open'))document.getElementById('lvp').style.display='none'};
   document.getElementById('lv').onclick=()=>{p.style.display=p.style.display=='block'?'none':'block'};})();
 document.getElementById('alt').onclick=e=>{low=!low;e.target.textContent=low?'Muri interi':'Muri bassi';build();draw()};
@@ -510,5 +515,5 @@ onresize=draw;reset();profilo('Arredi');
  const st=document.createElement('style');st.textContent='#pimg{display:none}@page{size:A4 landscape;margin:8mm}@media print{body>*:not(#pimg){display:none!important}#pimg{display:block!important;width:100%;max-height:185mm;object-fit:contain;margin:0 auto}html,body{height:auto;overflow:visible}}';document.head.appendChild(st);
  const prep=()=>{draw();i.src=cv.toDataURL('image/png')};addEventListener('beforeprint',prep);window.stampaPdf=()=>{prep();setTimeout(()=>print(),200)};})();
 
-</script><script src="nav.js?v=2"></script>
+</script><script src="nav.js?v=7"></script>
 </body></html>
