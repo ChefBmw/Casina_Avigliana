@@ -437,7 +437,7 @@ const ELE=[
  ['Camera 2','P',5.47,.55,2],['Camera 2','P',5.47,2.85,2],['Camera 2','P',7.65,.07,1],['Camera 2','P',7.75,3.76,1],['Camera 2','L',7.2,1.7,1],['Camera 2','L',5.75,.55,1],['Camera 2','L',5.75,2.85,1],['Camera 2','M',6.67,.10,1],
  ['Cabina','P',9.0,3.76,1],['Cabina','L',8.95,1.9,1],
  ['Bagno','P',7.22,4.00,1],['Bagno','P',7.66,5.67,2],['Bagno','L',8.1,4.86,1],['Bagno','L',7.24,5.45,1],['Bagno','L',8.08,5.45,1],['Bagno','V',9.62,5.42,1],['Bagno','M',9.64,4.82,1],
- ['Balconi','P',5.55,-.42,1],['Balconi','L',5.55,-.75,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1],['Balconi','P',3.36,10.2,1]];
+ ['Balconi','P',7.75,-.42,1],['Balconi','L',4.31,-.75,1],['Balconi','E',5.53,-.51,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1],['Balconi','P',3.36,10.2,1]];
 layer('impelc','Impianto elettrico casa (proposta)',g=>{
   const T=(x,y,t,c,sz=2)=>el(g,'text',{x,y:y+sz*.36,'text-anchor':'middle',style:`font:700 ${sz}px sans-serif`,fill:c},t);
   const B=(x,y,w,h,f,o={})=>el(g,'rect',Object.assign({x:x-w/2,y:y-h/2,width:w,height:h,fill:f,stroke:'#fff','stroke-width':.3,rx:.4},o));
@@ -449,11 +449,15 @@ layer('impelc','Impianto elettrico casa (proposta)',g=>{
     if(k=='C'){B(x,y,3,3,'#00897b');T(x,y,'C','#fff')}
     if(k=='V'){B(x,y,3,3,'#00897b');T(x,y,'V','#fff')}
     if(k=='M'){B(x,y,3.4,3,'#6a1b9a');T(x,y,'M','#fff')}
+    if(k=='E'){B(x,y,16,6.4,'#01579b');T(x,y,'MOTORE','#fff',2.2)}
     if(k=='A'){B(x,y,16,4,'#0288d1');T(x,y,'CONDIZIONATORE','#fff',1.6)}
   };
+  // tubi del condizionatore: dal living al balcone nord, nella traccia del muro tolto
+  const tubi=(d)=>{el(g,'path',{d,fill:'none',stroke:'#fff','stroke-width':2.2});el(g,'path',{d,fill:'none',stroke:'#0288d1','stroke-width':1.2,'stroke-dasharray':'3 1'})};
+  tubi(`M${X(5.57)} ${Z(9.55)}V${Z(3.88)}H${X(5.45)}V${Z(-.4)}`);
   ELE.forEach(([,k,x,z,n])=>D(k,X(x),Z(z),n));
-  [['P','presa (numero = quante)'],['L','luce'],['S','luce appesa'],['T','TV e rete'],['M','motore tapparella'],['A','condizionatore'],['Q','quadro'],['C','citofono'],['V','aspiratore']].forEach(([k,t],i)=>{
-    const c=i%5,r=Math.floor(i/5),x=12+c*50,y=4+r*6;D(k=='A'?'M':k,x,y,1);if(k=='A'){B(x,y,4,3,'#0288d1')}
+  [['P','presa (numero = quante)'],['L','luce'],['S','luce appesa'],['T','TV e rete'],['M','motore tapparella'],['A','condizionatore'],['Q','quadro'],['C','citofono'],['V','aspiratore'],['X','tubi condizionatore']].forEach(([k,t],i)=>{
+    const c=i%5,r=Math.floor(i/5),x=12+c*50,y=4+r*6;D(k=='A'?'M':k,x,y,1);if(k=='A'){B(x,y,4,3,'#0288d1')}if(k=='X')tubi(`M${x-3} ${y}H${x+2.5}`);
     el(g,'text',{x:x+3.5,y:y+1,class:'t'},t)});
 });
 // ---- livelli dell'utente (disegno a mano sul lucido)
