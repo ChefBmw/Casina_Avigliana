@@ -26,7 +26,7 @@ button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;bac
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true});
 const R=9.75,T=.33,t=.10,H=2.9,DOOR=2.1;
 let low=true,data=[],n=0,CUT=false;
-const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['porte','Porte (bagno, camera 1, camera 2)'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['tvw','TV a muro con braccio (riposo)'],['tvb','TV sul braccio (frontale al divano)'],['tavolo','Tavolo 1 (6 posti)'],['tavolo2','Tavolo 2 (8 posti, per lungo sul tappeto)'],['persone','Persone (divano, camere, penisola)'],['perst1','Persone al Tavolo 1 (6)'],['perst2','Persone al Tavolo 2 (8)'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['impianti','Impianti']];
+const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['porte','Porte (bagno, camera 1, camera 2)'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['tvw','TV a muro con braccio (riposo)'],['tvb','TV sul braccio (frontale al divano)'],['tavolo','Tavolo 1 (6 posti)'],['tavolo2','Tavolo 2 (8 posti, per lungo sul tappeto)'],['persone','Persone (divano, camere, penisola)'],['perst1','Persone al Tavolo 1 (6)'],['perst2','Persone al Tavolo 2 (8)'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['termo','Termosifoni'],['impianti','Impianti']];
 const ON={};LAYERS.forEach(([k])=>ON[k]=true);ON.tvw=false;ON.tavolo=ON.persone=ON.perst1=ON.perst2=false;
 let rng=[],curL='pavimenti',curS=0;
 function setLayer(k){if(data.length>curS)rng.push([curL,curS,data.length]);curL=k;curS=data.length}
@@ -157,8 +157,13 @@ function build(){
     box(8.88,Z+.39,8.93,Z+.405,.40,.65,K);
     for(let i=i1;i<data.length;i+=6)data[i]+=.54;
   }
-  // termosifone a sinistra della finestra
-  for(let i=0;i<5;i++)box(R-.12,4.08+i*.08,R-.01,4.14+i*.08,.10,.88,[.93,.93,.95]);
+  setLayer('termo');
+  // termosifoni che restano: x1,z1,x2,z2, alto fino a (stesse posizioni della piantina, altezze dalle foto)
+  for(const [a,b,c,d,y] of [[4.62,.03,5.20,.15,1.0],[5.70,.03,6.30,.15,1.05],[R-.14,3.97,R-.02,4.40,.88],[4.80,9.55,5.39,9.67,1.05],[5.85,9.55,6.51,9.67,1.05]]){
+    const o=c-a>d-b,l=o?c-a:d-b,n=Math.round(l/.065),q=l/n,C=[.96,.93,.84];
+    for(let i=0;i<n;i++)o?box(a+i*q,b,a+i*q+q*.68,d,.10,y,C):box(a,b+i*q,c,b+i*q+q*.68,.10,y,C);
+    for(const h of [.16,y-.10])o?box(a,b+.04,c,d-.04,h,h+.05,C):box(a+.04,b,c-.04,d,h,h+.05,C);
+  }
   setLayer('camera1');
   { // camera 1: divano, tappeto, mobile TV, libreria, scrivania (misure stimate)
     const RED=[.10,.16,.36],BL=[.25,.45,.70],CR=[.90,.86,.76],WD=[.27,.27,.29],K=[.15,.15,.17],G=[.25,.50,.22];
@@ -531,7 +536,7 @@ document.getElementById('top').onclick=()=>{yaw=0;pitch=1.5708;draw()};
 document.getElementById('res').onclick=()=>{reset();draw()};
 document.getElementById('mc').onclick=e=>{showRoom=!showRoom;e.target.textContent=showRoom?'Nascondi misure camere':'Misure camere';draw()};
 document.getElementById('mis').onclick=e=>{showMob=!showMob;e.target.textContent=showMob?'Nascondi misure mobili':'Misure mobili';draw()};
-const PF={'Solo muri':['muri','murint','balconi'],'Arredi':LAYERS.map(l=>l[0]).filter(k=>k!='impianti'&&k!='tvw'&&k!='tavolo'&&k!='persone'&&k!='perst1'&&k!='perst2'),'Impianti':['muri','murint','cucina','pensili','colonne','penisola','impianti'],'Tutto':LAYERS.map(l=>l[0]).filter(k=>k!='tvw'&&k!='tavolo'&&k!='perst1')};
+const PF={'Solo muri':['muri','murint','balconi'],'Arredi':LAYERS.map(l=>l[0]).filter(k=>k!='impianti'&&k!='tvw'&&k!='tavolo'&&k!='persone'&&k!='perst1'&&k!='perst2'),'Impianti':['muri','murint','cucina','pensili','colonne','penisola','impianti','termo'],'Tutto':LAYERS.map(l=>l[0]).filter(k=>k!='tvw'&&k!='tavolo'&&k!='perst1')};
 function profilo(n){LAYERS.forEach(([k])=>ON[k]=PF[n].includes(k));showRoom=showMob=(n=='Tutto');
   document.querySelectorAll('#lvp input').forEach(c=>c.checked=ON[c.dataset.k]);
   document.getElementById('mc').textContent=showRoom?'Nascondi misure camere':'Misure camere';document.getElementById('mis').textContent=showMob?'Nascondi misure mobili':'Misure mobili';build();draw()}
