@@ -475,6 +475,15 @@ function disElettrico(g,tipi,leg){
     if(k=='A')B(x,y,4,3,'#0288d1');else if(k=='E')B(x,y,3,3,'#01579b');else if(k=='X')tubi(`M${x-3} ${y}H${x+2.5}`);else D(k,x,y,1);
     el(g,'text',{x:x+3.5,y:y+1,class:'t'},t)});
 }
+// termosifoni che restano: posizioni segnate da Paolo (x1,z1,x2,z2)
+const TERMO=[[4.73,.02,5.30,.17],[5.47,.02,5.95,.17],[9.60,3.95,9.74,4.40],[4.92,9.53,5.42,9.68],[5.63,9.53,6.72,9.68]];
+layer('termo','Termosifoni',g=>{
+  TERMO.forEach(([a,b,c,d])=>{const h=c-a>d-b,n=Math.round((h?c-a:d-b)/.09);
+    el(g,'rect',{x:X(a),y:Z(b),width:(c-a)*K,height:(d-b)*K,fill:'#e53935',stroke:'#fff','stroke-width':.3,rx:.5});
+    for(let i=1;i<n;i++){const t=i/n;el(g,'line',h?{x1:X(a+(c-a)*t),x2:X(a+(c-a)*t),y1:Z(b),y2:Z(d),stroke:'#fff','stroke-width':.25}:{y1:Z(b+(d-b)*t),y2:Z(b+(d-b)*t),x1:X(a),x2:X(c),stroke:'#fff','stroke-width':.25})}});
+  el(g,'rect',{x:210.2,y:15.2,width:3.6,height:3,fill:'#e53935',stroke:'#fff','stroke-width':.3,rx:.5});
+  el(g,'text',{x:215.5,y:17.7,class:'t'},'termosifone');
+});
 layer('elclima','Condizionatore',g=>disElettrico(g,'AEZ',[['Z','scarico condensa e pluviale',0,4],['A','condizionatore',0,2],['X','tubi',1,2],['E','motore',4,2]]));
 layer('elprese','Elettrico: prese, tapparelle, quadro',g=>disElettrico(g,'PMQCVKU',[['U','pulsante unico',1,4],['K','quadro cucina',2,2],['P','presa (numero = quante)',0,0],['M','motore tapparella',1,0],['Q','quadro',2,0],['C','citofono',3,0],['V','aspiratore',4,0]]));
 layer('elluci','Luci',g=>disElettrico(g,'LSG',[['G','luce di emergenza',3,2],['L','luce',0,1],['S','luce appesa',1,1]]));
@@ -496,11 +505,11 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','elprese','elluci','elrete','elclima','impidr','idrint']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','elprese','elluci','elrete','elclima','impidr','idrint','termo']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
   'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','tvb','tavolo2','living'],
-  'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','elprese','elluci','elrete','elclima','impidr','idrint'],
+  'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','elprese','elluci','elrete','elclima','impidr','idrint','termo'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo'&&k!='perst1')};
 // un solo tavolo alla volta, con le sue persone
 function unTavolo(on,k){
@@ -553,7 +562,7 @@ s.addEventListener('dblclick',()=>{if(!attivo)return;const c=LV[attivo].custom;i
 function preview(){const c=LV[attivo].custom;drawCustom(c);if(cur.length)el(LV[attivo].g,'polyline',{points:cur.map(p=>X(p[0])+','+Z(p[1])).join(' '),fill:'none',stroke:'#e67e22','stroke-width':.5})}
 if(nuovo){st.on={pavimenti:false};for(const k in LV)if(!LV[k].fisso&&!LV[k].custom)st.on[k]=PF['Arredi'].includes(k)}
 if(st.on.orig===undefined)st.on.orig=false;
-for(const k of ['elprese','elluci','elrete','elclima'])if(st.on[k]===undefined)st.on[k]=false;
+for(const k of ['elprese','elluci','elrete','elclima','termo'])if(st.on[k]===undefined)st.on[k]=false;
 if(st.on.tavolo2===undefined)st.on.tavolo2=false;
 for(const k of ['persone','perst1','perst2'])if(st.on[k]===undefined)st.on[k]=false;
 if(!st.tav2){st.tav2=1;st.on.tavolo2=true;st.on.tavolo=false;if(st.on.perst1){st.on.perst1=false;st.on.perst2=true}} // scelto il Tavolo 2
