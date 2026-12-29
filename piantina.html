@@ -430,7 +430,7 @@ layer('idrint','Impianto idrico interno (tracce sul pavimento)',g=>{
 });
 // ---- impianto elettrico di tutta la casa, cucina esclusa (PROPOSTA). [stanza, tipo, x, z, quanti]
 const ELE=[
- ['Corridoio','P',3.35,5.68,1],['Corridoio','P',5.12,3.99,1],['Corridoio','L',3.6,4.75,1],['Corridoio','L',5.75,4.75,1],['Corridoio','Y',4.68,4.75,1],['Corridoio','G',3.52,4.02,1],['Corridoio','Q',2.95,4.02,1],['Corridoio','H',3.24,4.02,1],['Corridoio','C',2.49,4.08,1],
+ ['Corridoio','P',3.35,5.68,1],['Corridoio','P',5.12,3.99,1],['Corridoio','L',3.6,4.75,1],['Corridoio','L',5.75,4.75,1],['Corridoio','Y',4.68,4.75,1],['Corridoio','G',3.52,4.02,1],['Corridoio','Q',2.95,4.02,1],['Corridoio','H',3.24,4.02,1],['Corridoio','C',2.49,4.08,1],['Corridoio','U',2.49,5.22,1],
  ['Living','P',9.68,8.75,3],['Living','T',9.68,8.42,1],['Living','P',6.87,5.92,1],['Living','P',9.32,5.92,1],['Living','P',5.12,9.62,1],['Living','P',6.5,9.62,1],['Living','P',8.65,9.62,1],['Living','L',6.155,8.05,1],['Living','L',6.97,8.05,1],['Living','L',7.785,8.05,1],['Living','L',8.06,7.05,1],['Living','A',5.78,9.59,1],['Living','M',7.58,9.60,1],
  ['Cucina','L',3.4,7.1,1],['Cucina','L',3.4,8.83,1],['Cucina','S',4.6,7.75,1],['Cucina','S',4.6,8.28,1],['Cucina','S',4.6,8.81,1],['Cucina','M',3.97,9.60,1],['Cucina','K',2.65,9.40,1],['Cucina','W',2.70,9.21,1],
  ['Camera 1','P',1.37,1.65,3],['Camera 1','T',1.37,1.98,1],['Camera 1','P',2.65,3.76,3],['Camera 1','P',3.25,.07,2],['Camera 1','L',3.1,1.9,1],['Camera 1','M',4.31,.10,1],
@@ -459,6 +459,7 @@ function disElettrico(g,tipi,leg){
     if(k=='K'){B(x,y,4.6,3,'#e65100');T(x,y,'QC','#fff')}
     if(k=='G'){B(x,y,4,3,'#43a047');T(x,y,'EM','#fff',1.8)}
     if(k=='C'){B(x,y,3,3,'#00897b');T(x,y,'C','#fff')}
+    if(k=='U'){B(x,y,3,3,'#6a1b9a');T(x,y,'U','#fff')}
     if(k=='V'){B(x,y,3,3,'#00897b');T(x,y,'V','#fff')}
     if(k=='M'){B(x,y,3.4,3,'#6a1b9a');T(x,y,'M','#fff')}
     if(k=='E'){B(x,y,6.4,16,'#01579b');const m=T(x,y,'MOTORE','#fff',2.6);m.setAttribute('transform',`rotate(-90 ${x} ${y})`)}
@@ -475,7 +476,7 @@ function disElettrico(g,tipi,leg){
     el(g,'text',{x:x+3.5,y:y+1,class:'t'},t)});
 }
 layer('elclima','Condizionatore',g=>disElettrico(g,'AEZ',[['Z','scarico condensa e pluviale',0,4],['A','condizionatore',0,2],['X','tubi',1,2],['E','motore',4,2]]));
-layer('elprese','Elettrico: prese, tapparelle, quadro',g=>disElettrico(g,'PMQCVK',[['K','quadro cucina',2,2],['P','presa (numero = quante)',0,0],['M','motore tapparella',1,0],['Q','quadro',2,0],['C','citofono',3,0],['V','aspiratore',4,0]]));
+layer('elprese','Elettrico: prese, tapparelle, quadro',g=>disElettrico(g,'PMQCVKU',[['U','pulsante unico',1,4],['K','quadro cucina',2,2],['P','presa (numero = quante)',0,0],['M','motore tapparella',1,0],['Q','quadro',2,0],['C','citofono',3,0],['V','aspiratore',4,0]]));
 layer('elluci','Luci',g=>disElettrico(g,'LSG',[['G','luce di emergenza',3,2],['L','luce',0,1],['S','luce appesa',1,1]]));
 layer('elrete','Rete e TV',g=>disElettrico(g,'RTHWY',[['Y','rete a soffitto, Wi-Fi',1,3],['W','modem',0,3],['R','presa di rete',2,1],['T','presa TV',3,1],['H','centro rete',4,1]]));
 // ---- livelli dell'utente (disegno a mano sul lucido)
