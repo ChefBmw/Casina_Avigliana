@@ -437,7 +437,7 @@ const ELE=[
  ['Camera 2','P',5.47,.55,2],['Camera 2','P',5.47,2.85,2],['Camera 2','P',6.52,.07,1],['Camera 2','P',7.75,3.76,1],['Camera 2','L',7.2,1.7,1],['Camera 2','L',5.75,.55,1],['Camera 2','L',5.75,2.85,1],['Camera 2','M',7.45,.10,1],
  ['Cabina','P',9.0,3.76,1],['Cabina','L',8.95,1.9,1],
  ['Bagno','P',7.22,4.00,1],['Bagno','P',7.66,5.67,2],['Bagno','L',8.1,4.86,1],['Bagno','L',7.24,5.45,1],['Bagno','L',8.08,5.45,1],['Bagno','V',9.62,5.42,1],['Bagno','M',9.64,4.82,1],
- ['Balconi','P',6.40,-.42,1],['Balconi','L',4.31,-.75,1],['Balconi','E',2.36,-.78,1],['Balconi','Z',10.24,9.92,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1],['Balconi','P',3.36,10.2,1]];
+ ['Balconi','P',6.40,-.42,1],['Balconi','L',4.31,-.75,1],['Balconi','E',2.36,-.78,1],['Balconi','Z',10.24,9.92,1],['Balconi','P',5.1,10.12,1],['Balconi','L',6.5,10.12,1]];
 // una presa di rete accanto a ogni punto presa, balconi compresi
 ELE.filter(e=>e[1]=='P').forEach(([r,,x,z])=>{const v=[9.68,1.37,5.47].includes(x);ELE.push([r,'R',v?x:x+.17,v?z+.17:z,r=='Living'&&(x==9.68||x==5.70)?2:1])});
 // cucina: accanto alle prese dello schema (cortesia x2, lavastoviglie, forno e microonde, frigo)
@@ -468,6 +468,9 @@ function disElettrico(g,tipi,leg){
   // tubi del condizionatore: dal living al balcone nord, nella traccia del muro tolto
   const tubi=(d)=>{el(g,'path',{d,fill:'none',stroke:'#fff','stroke-width':2.2});el(g,'path',{d,fill:'none',stroke:'#0288d1','stroke-width':1.2,'stroke-dasharray':'3 1'})};
   if(tipi.includes('Z'))el(g,'path',{d:`M${X(5.78)} ${Z(9.65)}V${Z(10.12)}H${X(10.24)}V${Z(10.02)}`,stroke:'#0d47a1','stroke-width':1,'stroke-dasharray':'.1 1.7','stroke-linecap':'round',fill:'none'});
+  if(tipi.includes('K')){ // linea diretta dal quadro cucina alla caldaietta
+    el(g,'path',{d:`M${X(2.65)} ${Z(9.45)}V${Z(10.12)}H${X(2.86)}`,fill:'none',stroke:'#e65100','stroke-width':.7,'stroke-dasharray':'1.6 .8'});
+    el(g,'rect',{x:X(2.86),y:Z(10.04),width:6.6,height:3.6,fill:'#fff',stroke:'#e65100','stroke-width':.4,rx:.4});el(g,'text',{x:X(3.27),y:Z(10.17),class:'t'},tipi.length>1?'caldaietta':'')}
   if(tipi.includes('A'))tubi(`M${X(5.57)} ${Z(9.55)}V${Z(3.88)}H${X(5.24)}V${Z(.14)}H${X(2.36)}V${Z(-.45)}`);
   ELE.forEach(([,k,x,z,n])=>{if(tipi.includes(k))D(k,X(x),Z(z),n)});
   leg.forEach(([k,t,c,r])=>{
