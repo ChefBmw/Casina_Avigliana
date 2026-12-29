@@ -435,7 +435,8 @@ void main(){
     gl_FragColor=vec4(texture2D(t3,vec2((X-1.84)/1.40,(Z-.75)/2.00)).rgb,1.);
   } else if(v.b<-.1){
     // pannelli del bagno: larghi 1,22 m, alti fino al soffitto, tutti nello stesso verso
-    float a=(abs(v.r-.72)<.04||abs(v.r-.82)<.04)?X-6.85:Z-3.97;
+    // visti da dentro: a cresce sempre da sinistra a destra (sud, nord, ovest, est)
+    float a=abs(v.r-.72)<.03?9.71-X:abs(v.r-.82)<.04?X-6.85:v.r>.86?5.69-Z:Z-3.97;
     vec3 q=v.r>.95?vec3(.93):texture2D(t4,vec2(fract(a/1.22),1.-w.y/2.9)).rgb;
     gl_FragColor=vec4(q*(.62+.4*v.r),1.);
   } else gl_FragColor=vec4(v,1.);
