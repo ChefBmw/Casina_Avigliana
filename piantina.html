@@ -205,6 +205,9 @@ layer('colonne','Colonne, forni, frigo',g=>{
   for(const x of [3.17,3.77,4.37])el(g,'line',{x1:X(x),y1:Z(5.83),x2:X(x),y2:Z(6.43),stroke:'#777','stroke-width':.2});
   rr(g,3.78,6.43,4.36,6.47,'#9a9ca0','#444',.2);                              // forni
   rr(g,3.20,6.43,3.74,6.45,'#bbb','#777',.15);rr(g,4.40,6.43,4.94,6.45,'#bbb','#777',.15);
+  rr(g,3.80,6.45,4.34,6.93,'#c8cdd1aa','#666',.2,{'stroke-dasharray':'1.2 .8'}); // porta forno basso aperta (0,50 stimata)
+  rr(g,4.91,6.43,4.97,7.03,'#c8cdd1aa','#666',.2,{'stroke-dasharray':'1.2 .8'}); // porta frigo aperta a 90 gradi (0,60 stimata), cerniera a destra
+  el(g,'path',{d:`M${X(4.37)} ${Z(6.43)}A${.60*K} ${.60*K} 0 0 0 ${X(4.97)} ${Z(7.03)}`,fill:'none',stroke:'#666','stroke-width':.2,'stroke-dasharray':'1.2 .8'});
   el(g,'text',{x:X(3.8),y:Z(6.15),class:'t'},'forni');el(g,'text',{x:X(4.5),y:Z(6.15),class:'t'},'frigo');
 });
 layer('penisola','Penisola',g=>{
@@ -217,7 +220,7 @@ layer('penisola','Penisola',g=>{
 });
 layer('cucinam','Misure cucina e penisola',g=>{
   [["2,70",2.80,6.43,2.80,9.13],["2,45",2.52,6.10,4.97,6.10],["1,85",4.10,7.28,4.10,9.13],["0,95",3.84,8.80,4.79,8.80]].forEach(q=>dimLine(g,[...q,'#b3261e']));
-  [["passaggio 0,70",3.14,7.60,3.84,7.60],["porta 0,65",3.14,8.23,3.79,8.23]].forEach(q=>dimLine(g,[...q,'#0b6b2c']));
+  [["passaggio 0,70",3.14,7.60,3.84,7.60],["porta 0,65",3.14,8.23,3.79,8.23],["0,85",3.68,6.43,3.68,7.28],["0,50",4.07,6.43,4.07,6.93],["0,60",5.07,6.43,5.07,7.03]].forEach(q=>dimLine(g,[...q,'#0b6b2c']));
 });
 layer('tappeti','Tappeti (camera 1 e living)',g=>{
   const im=(x1,z1,x2,z2,src,t)=>{
