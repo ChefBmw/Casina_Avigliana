@@ -26,7 +26,7 @@ button{font:inherit;padding:6px 12px;border:1px solid #999;border-radius:6px;bac
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true});
 const R=9.75,T=.33,t=.10,H=2.9,DOOR=2.1;
 let low=true,data=[],n=0,CUT=false;
-const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['porte','Porte (bagno, camera 1, camera 2)'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['tvw','TV a muro con braccio (riposo)'],['tvb','TV sul braccio (frontale al divano)'],['tavolo','Tavolo 1 (6 posti)'],['tavolo2','Tavolo 2 (8 posti, per lungo sul tappeto)'],['persone','Persone (divano, camere, penisola)'],['perst1','Persone al Tavolo 1 (6)'],['perst2','Persone al Tavolo 2 (8)'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['termo','Termosifoni'],['clima','Condizionatore'],['acs','Caldaietta acqua calda'],['impianti','Impianti']];
+const LAYERS=[['pavimenti','Pavimenti'],['muri','Muri esterni'],['murint','Muri interni'],['balconi','Balconi'],['bagno','Bagno'],['porte','Porte (bagno, camera 1, camera 2)'],['camera1','Camera 1 (libreria, scrivania)'],['salotto1','Salotto camera 1 (divano, TV)'],['camera2','Camera 2 e cabina'],['cucina','Cucina (basi, lavello)'],['pensili','Pensili'],['colonne','Colonne, forni, frigo'],['penisola','Penisola'],['parete','Parete attrezzata'],['pannelli','Pannelli Pintdecor Rovere Cenere (prova)'],['cartapt','Carta Pintdecor Passing Traces (prova)'],['tvw','TV a muro con braccio (riposo)'],['tvb','TV sul braccio (frontale al divano)'],['tavolo','Tavolo 1 (6 posti)'],['tavolo2','Tavolo 2 (8 posti, per lungo sul tappeto)'],['persone','Persone (divano, camere, penisola)'],['perst1','Persone al Tavolo 1 (6)'],['perst2','Persone al Tavolo 2 (8)'],['living','Salotto living (divano, tavolino)'],['tappeti','Tappeti'],['termo','Termosifoni'],['clima','Condizionatore'],['acs','Caldaietta acqua calda'],['impianti','Impianti']];
 const ON={};LAYERS.forEach(([k])=>ON[k]=true);ON.tvw=false;ON.tavolo=ON.persone=ON.perst1=ON.perst2=false;
 let rng=[],curL='pavimenti',curS=0;
 function setLayer(k){if(data.length>curS)rng.push([curL,curS,data.length]);curL=k;curS=data.length}
@@ -85,8 +85,8 @@ function build(){
   wall('z',3.93,5.73,2.32,t,[[4.29,5.03]],WALL);
   wall('z',3.93,5.73,6.71,t,[[4.28,5.08]],WALL);
   setLayer('bagno');
-  { // muri interni del bagno: pannelli bianchi con venature grigie (blu negativo = marcatore texture)
-    const BM=[1,1,-1],c=.04,y=h;
+  { // muri interni del bagno: Pintdecor WP2267 Tundra Taupe (colore stimato dalla foto)
+    const BM=[.61,.58,.55],c=.04,y=h;
     box(6.81,3.93,R,3.93+c,0,y,BM);                       // nord
     box(6.81,5.73-c,R,5.73,0,y,BM);                       // sud
     box(6.81,3.93,6.81+c,4.28,0,y,BM); box(6.81,5.08,6.81+c,5.73,0,y,BM); box(6.81,4.28,6.81+c,5.08,Math.min(DOOR,y),y,BM); // ovest con porta
@@ -245,6 +245,12 @@ function build(){
       for(const y of [1.10,1.30])box(X,6.43,X+.014,9.13,y,m(y+.004),LN);
       for(let z=6.53;z<9.13;z+=.40)for(const y of [1.0,1.2])box(X,z-.03,X+.016,z+.03,y-.03,m(y+.03),PT);
     }
+    setLayer('pannelli');
+    { // WP2456 Rovere Cenere: doghe orizzontali sul muro della cucina, al posto delle piastrelle (colori stimati dalla foto)
+      const W1=[.55,.51,.47],W2=[.47,.44,.40],LN=[.36,.33,.30];let i=0;
+      for(let y=.90;y<1.449;y+=.11,i++)box(X,6.43,X+.02,9.13,y,Math.min(y+.11,1.45),i%2?W1:W2);
+      for(let y=1.01;y<1.45;y+=.11)box(X,6.43,X+.022,9.13,y-.002,y+.002,LN);
+    }
     setLayer('pensili');
     for(const [a,b,open] of [[6.43,7.03,0],[7.03,7.93,1],[7.93,8.53,0],[8.53,9.13,0]]){
       if(open){box(X,a,X+.35,b,1.45,1.73,P);box(X,a,X+.35,b,1.93,2.20,P);box(X,a,X+.02,b,1.73,1.93,RR);
@@ -317,6 +323,11 @@ function build(){
     // pensili: due file sopra la base (90+60+90) e sopra la torre
     for(const [a,b] of [[z0,z0+.90],[z0+.90,z0+1.50],[z0+1.50,zb]]){nic(a,b,2.11,2.45,.36);nic(a,b,1.78,2.11,.36)}
     nic(zb,zm,2.11,2.45,.36); nic(zm,ze,2.11,2.45,.36);
+    setLayer('cartapt');
+    { // carta da parati CP0702 Passing Traces: patchwork sabbia, tortora, marrone, ruggine (colori e disegno stimati dalla foto)
+      const PAL=[[.82,.75,.62],[.62,.57,.51],[.47,.40,.34],[.88,.84,.75],[.64,.42,.30],[.72,.66,.57]];let sd=7;const rnd=()=>(sd=(sd*1103515245+12345)%2147483648)/2147483648;
+      for(let y=.66;y<1.77;y+=.28){let z=z0;while(z<zb-.001){const w=Math.min(.35+rnd()*.5,zb-z);box(R-.022,z,R-.02,z+w,y,y+.28,PAL[Math.floor(rnd()*PAL.length)]);z+=w}}
+    }
     // mensole (135 e 90 cm) e TV sulla base
     box(R-.28,zb-1.35,R,zb,1.30,1.35,LW); box(R-.28,zb-.90,R,zb,1.13,1.18,LW);
     setLayer('tvw');
