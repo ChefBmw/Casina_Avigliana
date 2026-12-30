@@ -247,6 +247,9 @@ layer('cartapt','Pannello marmo Pintdecor: parete attrezzata',g=>{
   // pannello grigio marmorizzato dietro la parete attrezzata (colore stimato dalla foto)
   rr(g,R-.045,6.40,R-.02,9.70,'#b3aaa4','#4a443f',.15);
 });
+layer('quadro','Quadro labbra rosse (sopra testiera, camera 2)',g=>{
+  rr(g,5.39,.90,5.42,2.50,'#b3262b','#4a443f',.15);
+});
 layer('tvw','TV a muro con braccio (riposo)',g=>{
   rr(g,R-.30,8.70,R-.26,9.66,'#111','#000',.15);
   // braccio chiuso dietro la TV: muro A, gomito E, attacco B
@@ -520,10 +523,10 @@ st.custom.forEach(drawCustom);
 // ---- pannello
 const pan=document.getElementById('pan');
 let attivo=null;
-const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','pannelli','cartapt','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','elprese','elluci','elrete','elclima','impidr','idrint','termo']]];
+const GR=[['Base',['carta','pavimenti','gres']],['Muri',['muri','murint','balconi','orig']],['Arredi',['mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','pannelli','cartapt','quadro','tvw','tvb','tavolo','tavolo2','living','persone','perst1','perst2']],['Misure',['misure','mobcam1m','mobcam2m','bagnom','cucinam','livingm']],['Impianti',['impel','elprese','elluci','elrete','elclima','impidr','idrint','termo']]];
 const PF={
   'Solo muri':['muri','murint','balconi'],
-  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','pannelli','cartapt','tvb','tavolo2','living'],
+  'Arredi':['gres','muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','pannelli','cartapt','quadro','tvb','tavolo2','living'],
   'Impianti':['muri','murint','balconi','cucina','pensili','colonne','penisola','impel','elprese','elluci','elrete','elclima','impidr','idrint','termo'],
   'Tutto':Object.keys(LV).filter(k=>k!='pavimenti'&&k!='tvw'&&k!='tavolo'&&k!='perst1')};
 // un solo tavolo alla volta, con le sue persone
@@ -584,6 +587,7 @@ if(!st.tav2){st.tav2=1;st.on.tavolo2=true;st.on.tavolo=false;if(st.on.perst1){st
 if(st.on.tavolo2)unTavolo(st.on,'tavolo2');else st.on.perst2=false;
 if(st.on.pannelli===undefined)st.on.pannelli=true;
 if(st.on.cartapt===undefined)st.on.cartapt=true;
+if(st.on.quadro===undefined)st.on.quadro=true;
 if(st.on.tvb===undefined)st.on.tvb=true;
 if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
 if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=PF['Tutto'].includes(k)}
