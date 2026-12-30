@@ -19,7 +19,7 @@ iframe{flex:1;min-height:0;width:100%;border:0}
 <button data-k="idrint,impidr">+ Idraulico</button>
 <button data-k="termo">+ Termosifoni</button>
 <button id="tutti">Tutti</button></div>
-<iframe id="f" src="piantina.html?cian=1&v=11" title="Piantina"></iframe>
+<iframe id="f" src="piantina.html?cian=1&v=12" title="Piantina"></iframe>
 <script>
 const f=document.getElementById('f'),bt=[...document.querySelectorAll('button[data-k]')];
 function invia(){const on=bt.filter(b=>b.classList.contains('on')).flatMap(b=>b.dataset.k.split(','));f.contentWindow.postMessage({cian:on},'*')}

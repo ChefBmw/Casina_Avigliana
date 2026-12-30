@@ -606,7 +606,7 @@ wr.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
 wr.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY)}},{passive:false});
 if(new URLSearchParams(location.search).get('cian')){
   noSave=true;
-  document.getElementById('top').style.display='none';const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important}';document.head.appendChild(stl);document.body.classList.remove('po');
+  document.getElementById('top').style.display='none';const stl=document.createElement('style');stl.textContent='@media print{#zb{display:none!important}}#pan{display:none!important}#wrap{top:0!important;left:0!important}';document.head.appendChild(stl);document.body.classList.remove('po');
   const base=k=>PF['Solo muri'].includes(k);
   for(const k in LV){if(!LV[k].fisso&&!LV[k].custom)st.on[k]=base(k)}
   addEventListener('message',e=>{const d=e.data;if(d&&Array.isArray(d.cian)){
@@ -620,7 +620,7 @@ const spq=new URLSearchParams(location.search).get('spaccato');
 if(spq&&SPA[spq]){
   noSave=true;
   document.getElementById('top').style.display='none';
-  const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important;padding:0!important;scrollbar-width:none}#wrap::-webkit-scrollbar{display:none}#zb{position:fixed;top:8px;right:8px;z-index:9;display:flex;gap:6px}@media(max-width:500px){#zb button,#zb a{font-size:15px!important;min-width:36px!important;height:36px!important;padding:0 9px!important}}#zb button,#zb a{font:700 18px system-ui,sans-serif;min-width:42px;height:42px;padding:0 12px;border-radius:21px;border:1px solid #888;background:#fffe;color:#123a8c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(stl);document.body.classList.remove('po');
+  const stl=document.createElement('style');stl.textContent='@media print{#zb{display:none!important}}#pan{display:none!important}#wrap{top:0!important;left:0!important;padding:0!important;scrollbar-width:none}#wrap::-webkit-scrollbar{display:none}#zb{position:fixed;top:8px;right:8px;z-index:9;display:flex;gap:6px}@media(max-width:500px){#zb button,#zb a{font-size:15px!important;min-width:36px!important;height:36px!important;padding:0 9px!important}}#zb button,#zb a{font:700 18px system-ui,sans-serif;min-width:42px;height:42px;padding:0 12px;border-radius:21px;border:1px solid #888;background:#fffe;color:#123a8c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(stl);document.body.classList.remove('po');
   st.op={};
   for(const k in LV){if(LV[k].fisso||LV[k].custom){if(LV[k].custom)st.on[k]=false;continue}
     st.on[k]=SPA_ARR.includes(k)||SPA[spq].includes(k);
