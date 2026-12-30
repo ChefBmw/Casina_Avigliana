@@ -508,7 +508,8 @@ let st={on:{},op:{},custom:[]};
 let nuovo=true;
 try{const v=localStorage.getItem(KEY);if(v){nuovo=false;st=Object.assign(st,JSON.parse(v))}}catch(e){}
 let salvato=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(salvato?Object.assign({},st,{on:salvato.on,op:salvato.op}):st))}catch(e){}};
+let noSave=false;
+const save=()=>{if(noSave)return;try{localStorage.setItem(KEY,JSON.stringify(salvato?Object.assign({},st,{on:salvato.on,op:salvato.op}):st))}catch(e){}};
 function drawCustom(c){
   const id='C_'+c.id;let g=document.getElementById('L_'+id);
   if(!g){g=el(s,'g',{id:'L_'+id});LV[id]={g,nome:c.nome,custom:c}}
@@ -604,12 +605,32 @@ wr.addEventListener('touchmove',e=>{if(e.touches.length==2&&d0){e.preventDefault
 wr.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
 wr.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY)}},{passive:false});
 if(new URLSearchParams(location.search).get('cian')){
+  noSave=true;
   document.getElementById('top').style.display='none';const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important}';document.head.appendChild(stl);document.body.classList.remove('po');
   const base=k=>PF['Solo muri'].includes(k);
   for(const k in LV){if(!LV[k].fisso&&!LV[k].custom)st.on[k]=base(k)}
   addEventListener('message',e=>{const d=e.data;if(d&&Array.isArray(d.cian)){
     for(const k in LV){if(!LV[k].fisso&&!LV[k].custom)st.on[k]=base(k)||d.cian.includes(k)}applica()}});
 }
+// spaccato: vista di un solo impianto, per le pagine di dettaglio. Elenco chiuso. Non salva mai la vista personale.
+const SPA={rete:['elrete']};
+const SPA_ARR=['muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','living','tvb','tavolo2'];
+const spq=new URLSearchParams(location.search).get('spaccato');
+if(spq&&SPA[spq]){
+  noSave=true;
+  document.getElementById('top').style.display='none';
+  const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important}';document.head.appendChild(stl);document.body.classList.remove('po');
+  st.op={};
+  for(const k in LV){if(LV[k].fisso||LV[k].custom){if(LV[k].custom)st.on[k]=false;continue}
+    st.on[k]=SPA_ARR.includes(k)||SPA[spq].includes(k);
+    st.op[k]=(SPA[spq].includes(k)||['muri','murint','balconi','porte'].includes(k))?100:35}
+  addEventListener('load',()=>{ // inquadra solo la casa, senza bordo vuoto
+    applica();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(const k of ['muri','murint','balconi',...SPA[spq]]){const q=LV[k].g.getBBox();x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.width);y1=Math.max(y1,q.y+q.height)}
+    x0-=4;y0-=4;x1+=4;y1+=4;let w=x1-x0,h=y1-y0;const r=1040/1120;
+    if(w/h<r){const n=h*r;x0-=(n-w)/2;w=n}else{const n=w/r;y0-=(n-h)/2;h=n}
+    s.setAttribute('viewBox',x0+' '+y0+' '+w+' '+h)});
+}
 pannello();applica();intera();
-</script><script>if(!/[?&]cian=1/.test(location.search)){const n=document.createElement('script');n.src='nav.js?v=10';document.body.appendChild(n)}</script>
+</script><script>if(!/[?&](cian=1|spaccato=)/.test(location.search)){const n=document.createElement('script');n.src='nav.js?v=10';document.body.appendChild(n)}</script>
 </body></html>
