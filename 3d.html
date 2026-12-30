@@ -255,7 +255,8 @@ function build(){
     box(X,5.83,4.97,6.43,0,up,F);
     for(const x of [3.17,3.77,4.37])box(x-.006,6.43,x+.006,6.433,0,up,D);
     { const ST=[.62,.63,.65],m=v=>v;
-      for(const [y1,y2] of [[.75,1.33],[1.40,1.82]]){
+      box(3.78,6.43,4.36,6.433,.455,.465,D);box(3.78,6.43,4.36,6.433,1.635,1.645,D); // cassetto sotto, anta sopra (proporzioni dalla foto)
+      for(const [y1,y2] of [[.48,1.17],[1.21,1.62]]){
         box(3.78,6.43,4.36,6.436,y1-.02,m(y2+.02),ST); box(3.82,6.436,4.32,6.44,y1+.03,m(y2-.03),K);
         box(3.84,6.44,4.30,6.45,m(y2-.07),m(y2-.05),ST);
       }
@@ -263,7 +264,7 @@ function build(){
     {box(3.20,6.43,3.74,6.434,1.40,1.41,D);box(4.40,6.43,4.94,6.434,.12,2.18,[.93,.94,.95]);
       box(3.68,6.434,3.70,6.45,1.00,1.30,K);
       box(4.91,6.43,4.97,7.03,.10,2.20,F);box(4.89,6.95,4.91,6.97,1.00,1.30,K); // porta frigo aperta 0,60 (stimata), cerniera a destra
-      box(3.80,6.45,4.34,6.93,.73,.77,[.62,.63,.65]);} // porta forno basso aperta 0,50 (stimata)
+      box(3.80,6.45,4.34,6.93,.46,.50,[.62,.63,.65]);} // porta forno basso aperta 0,50 (stimata)
     setLayer('cucina');
     // lavastoviglie (z 6,43-7,03) accanto al lavello; isola con piano cottura
     box(X+.60,7.97,X+.603,8.49,.10,.82,[.78,.80,.82]); box(X+.60,7.97,X+.603,8.49,.74,.82,K);
