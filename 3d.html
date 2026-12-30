@@ -133,7 +133,8 @@ function build(){
   setLayer('murint');box(6.71,5.53,6.91,5.73,0,Math.min(h,2.9),[.78,.80,.76]); // colonna 20x20 accanto ai lavabi
   setLayer('bagno');
   // specchi sopra i lavabi
-  if(h>1.1)for(const x of [6.92,7.76])box(x,5.67,x+.64,5.73,1.00,Math.min(1.90,h),[.72,.82,.88]);
+  if(h>1.1)for(const cx of [7.24,8.08])for(const [r,z1,z2,c] of [[.32,5.68,5.73,[.62,.55,.45]],[.30,5.665,5.68,[.72,.82,.88]]]){ // specchi tondi diametro 60 cm, cornice bronzo
+    for(let x=cx-r;x<cx+r-.001;x+=.01){const m=x+.005-cx,hh=Math.sqrt(Math.max(0,r*r-m*m));if(hh>0)box(x,z1,x+.01,z2,1.45-hh,Math.min(1.45+hh,h),c)}}
   // wc e bidet 36x53 (misure tipiche)
   for(const [x,wc] of [[8.68,false],[9.24,true]]){
     const part=(dx,a,b,y1,y2,c)=>box(x+dx,5.73-b,x+.36-dx,5.73-a,y1,y2,c);
