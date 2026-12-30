@@ -24,11 +24,11 @@
 <script>
 // i conti vengono dalla piantina (stessi dati del disegno); se non si caricano resta la tabella scritta qui sopra
 (function(){const f=document.getElementById('sp');f.addEventListener('load',()=>{try{
-const E=f.contentWindow.ELE,N=['Corridoio','Living','Cucina','Camera 1','Camera 2','Cabina armadio','Bagno','Balconi'],M={'Cabina':'Cabina armadio'};
+const E=f.contentWindow.eval('ELE'),N=['Corridoio','Living','Cucina','Camera 1','Camera 2','Cabina armadio','Bagno','Balconi'],M={'Cabina':'Cabina armadio'};
 const c={};N.forEach(n=>c[n]={R:0,T:0});
 E.forEach(e=>{const n=M[e[0]]||e[0];if(!c[n]||!(e[1]=='R'||e[1]=='T'))return;c[n][e[1]]+=e[4]||1});
 let R=0,T=0,h='<tr><th>Stanza</th><th>Prese di rete</th><th>Prese TV</th></tr>';
 N.forEach(n=>{R+=c[n].R;T+=c[n].T;h+='<tr><td>'+n+'</td><td>'+(c[n].R||'-')+'</td><td>'+(c[n].T||'-')+'</td></tr>'});
 h+='<tr class=t><td>TOTALE</td><td>'+R+'</td><td>'+T+'</td></tr>';
-document.getElementById('tb').innerHTML=h}catch(e){}})})();
+document.getElementById('tb').innerHTML=h;document.getElementById('tb').dataset.calc=1}catch(e){}})})();
 </script><script src="nav.js?v=10"></script></body></html>
