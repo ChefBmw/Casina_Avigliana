@@ -501,7 +501,7 @@ layer('termo','Termosifoni',g=>{
 layer('elclima','Condizionatore',g=>disElettrico(g,'AEZ',[['Z','scarico condensa e pluviale',0,4],['A','condizionatore',0,2],['X','tubi',1,2],['E','motore',4,2]]));
 layer('elprese','Elettrico: prese, tapparelle, quadro',g=>disElettrico(g,'PMQCVKU',[['U','pulsante unico',1,4],['K','quadro cucina',2,2],['P','presa (numero = quante)',0,0],['M','motore tapparella',1,0],['Q','quadro',2,0],['C','citofono',3,0],['V','aspiratore',4,0]]));
 layer('elluci','Luci',g=>disElettrico(g,'LSG',[['G','luce di emergenza',3,2],['L','luce',0,1],['S','luce appesa',1,1]]));
-layer('elrete','Rete e TV',g=>disElettrico(g,'RTHWY',[['Y','rete a soffitto, Wi-Fi',1,3],['W','modem',0,3],['R','presa di rete',2,1],['T','presa TV',3,1],['H','centro rete',4,1]]));
+layer('elrete','Rete e TV',g=>disElettrico(g,'RTHWY',[['W','modem',0,3],['R','presa di rete',2,1],['T','presa TV',3,1],['H','centro rete',4,1]]));
 // ---- livelli dell'utente (disegno a mano sul lucido)
 const KEY='casina_lucidi_v1';
 let st={on:{},op:{},custom:[]};
