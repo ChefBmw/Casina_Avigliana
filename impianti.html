@@ -11,7 +11,7 @@ h1{font-size:18px;margin:12px 12px 0}
 <style>#casa{max-width:1100px;margin:0 auto;padding:10px 14px 0;font-size:16px;line-height:1.45}#casa h1{font-size:26px;margin:46px 0 6px}#casa .n{color:#b36b00;font-weight:600;margin:0 0 12px}#casa img{display:block;width:100%;height:auto;border:1px solid #bbb;border-radius:6px}#casa table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}#casa th,#casa td{border:1px solid #bbb;padding:7px 10px;text-align:left}#casa th{background:#e3ecf7}#casa tr.t td{background:#e6f2e6;font-weight:700}#casa ul{padding-left:20px}#casa svg{display:block;width:100%;height:auto;border:1px solid #bbb;border-radius:6px}#cuc{max-width:1100px;margin:30px auto 0;padding:0 14px;font-size:19px}#imp{padding-bottom:60px!important}@media(max-width:600px){#casa table{font-size:12.5px}#casa th,#casa td{padding:5px 4px}}@media print{#casa{padding:0}#casa h1{margin-top:0}#casa table{font-size:12px}#casa th,#casa td{padding:4px 8px}#casa ul{font-size:13px}#casa img{max-width:138mm;margin:0 auto}#casa tr{break-inside:avoid}#cuc,#casa h1.q{break-before:page}}</style>
 <div id="casa"><h1>Impianto Elettrico</h1>
 <p class="n">Proposta da verificare con l'elettricista.</p>
-<img src="impianto_elettrico.jpg?v=10" alt="Piantina con prese, tapparelle elettriche, quadro, citofono, aspiratore e pulsante unico">
+<img src="impianto_elettrico.jpg?v=11" alt="Piantina con prese, tapparelle elettriche, quadro, citofono, aspiratore e pulsante unico">
 <table><tr><th>Stanza</th><th>Prese</th><th>Tapparelle</th><th>Altro</th></tr><tr><td>Corridoio</td><td>2</td><td>-</td><td>quadro, citofono, pulsante unico per le tapparelle</td></tr><tr><td>Living</td><td>8</td><td>1</td><td>linea del condizionatore</td></tr><tr><td>Cucina</td><td>schema sotto</td><td>1</td><td>quadro cucina con 7 linee</td></tr><tr><td>Camera 1</td><td>8</td><td>1</td><td></td></tr><tr><td>Camera 2</td><td>6</td><td>1</td><td></td></tr><tr><td>Cabina armadio</td><td>1</td><td>-</td><td></td></tr><tr><td>Bagno</td><td>3</td><td>1</td><td>aspiratore</td></tr><tr><td>Balconi</td><td>1</td><td>-</td><td>a sud, da esterno con coperchio. La caldaietta ha la sua linea dal quadro cucina</td></tr><tr class=t><td>TOTALE</td><td>29 più la cucina</td><td>5</td><td></td></tr></table><ul><li>Tapparelle: un pulsante a muro con filo vicino a ogni finestra, più un pulsante unico accanto all'ingresso.</li><li>Alexa: luci e tapparelle con moduli Wi-Fi dietro i pulsanti. Servono il filo neutro in ogni scatola di comando e scatole profonde.</li><li>Bagno: nessuna presa a meno di 60 cm dalla doccia.</li><li>Le prese di rete sono solo quelle segnate sulla piantina: vedi la pagina Rete e TV.</li><li>Potenza del contatore da scegliere: ci sono induzione, forno e condizionatore.</li></ul>
 <h1 class="q">Quadro generale: luci separate dalle prese</h1>
 <p>Luci e prese sono due impianti separati. Se c'è un problema alle luci, stacchi solo le luci: le prese funzionano e fai luce con una lampada. Vale anche il contrario.</p>
@@ -135,9 +135,9 @@ function cornerSvg(){
   rB(2.52,3.17,0,2.20,'#e3dfd6','angolo');rB(3.17,3.77,0,2.20,'#e3dfd6','dispensa');rB(3.77,4.37,0,2.20,'#e3dfd6','');rB(4.37,4.97,0,2.20,'#e3dfd6','frigo');
   rB(3.82,4.32,.75,1.33,'#bfc5ca','forno');rB(3.82,4.32,1.40,1.82,'#bfc5ca','microonde');
   // penisola (trasparente, come i mobili) e foro piano cottura
-  if(IM.mobili){box(3.84,4.79,7.35,9.20,0,.90,'#d8d4cc','penisola');
-  o+='<polygon points="'+pt([P(3.9265,.90,7.5165),P(4.4185,.90,7.5165),P(4.4185,.90,8.3235),P(3.9265,.90,8.3235)])+'" fill="#444" fill-opacity=".35" stroke="#222" stroke-dasharray="4 3"/>';
-  { const q=P(4.17,.90,7.92);o+='<text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" font-size="11" fill="#222">piano cottura</text>' }}
+  if(IM.mobili){box(3.84,4.79,7.28,9.13,0,.90,'#d8d4cc','penisola');
+  o+='<polygon points="'+pt([P(3.9265,.90,7.4465),P(4.4185,.90,7.4465),P(4.4185,.90,8.2535),P(3.9265,.90,8.2535)])+'" fill="#444" fill-opacity=".35" stroke="#222" stroke-dasharray="4 3"/>';
+  { const q=P(4.17,.90,7.85);o+='<text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" font-size="11" fill="#222">piano cottura</text>' }}
   { // porta-finestra della cucina sul muro sud (z 9.70), da x 3.19 a 4.75 (dalla pianta 3D)
     o+='<polygon points="'+pt([P(2.52,0,9.70),P(LB,0,9.70),P(LB,HW,9.70),P(2.52,HW,9.70)])+'" fill="none" stroke="#999" stroke-dasharray="2 4"/>';
     const w=[P(3.19,0,9.70),P(4.75,0,9.70),P(4.75,2.10,9.70),P(3.19,2.10,9.70)],q=P(3.97,1.05,9.70);
@@ -155,7 +155,7 @@ function cornerSvg(){
   sock(4.07,.25,5.83,'P/Forno');sock(4.67,.25,5.83,'P/Frigo');sock(4.07,1.80,5.83,'P/Microonde');
   // penisola: uscita elettrica (indicativa) e linea dal quadro cucina
   if(IM.prese){
-    const xp=4.10,zp=8.45,a=P(xp,0,zp),b=P(xp,0,9.25),c2=P(2.52,0,9.25);
+    const xp=4.10,zp=8.38,a=P(xp,0,zp),b=P(xp,0,9.25),c2=P(2.52,0,9.25);
     o+='<polyline points="'+pt([a,b,c2])+'" fill="none" stroke="#e0245e" stroke-width="2.5" stroke-dasharray="2 4"/>';
     o+='<line x1="'+(a[0]-9)+'" y1="'+(a[1]-9)+'" x2="'+(a[0]+9)+'" y2="'+(a[1]+9)+'" stroke="#e0245e" stroke-width="4"/><line x1="'+(a[0]-9)+'" y1="'+(a[1]+9)+'" x2="'+(a[0]+9)+'" y2="'+(a[1]-9)+'" stroke="#e0245e" stroke-width="4"/>';
     o+='<text x="'+(a[0]+16)+'" y="'+(a[1]+4)+'" font-size="12" font-weight="bold" fill="#8a3d00" stroke="#fff" stroke-width="4" paint-order="stroke">Uscita penisola (indicativa)</text>';
@@ -183,7 +183,7 @@ function cornerSvg(){
     [[4.07,1.80,1.95,155],[4.07,.25,.35,155],[4.67,.25,.65,215]]
       .forEach(([x,y,yd,d])=>dl([2.52,yd,5.83],[x,yd,5.83],[x,y,5.83],d));
     // penisola: distanze dell'uscita elettrica dalle pareti (indicative)
-    [[[2.52,0,8.45],[4.10,0,8.45],'A ≈ 158 cm'],[[4.10,0,5.83],[4.10,0,8.45],'B ≈ 262 cm']].forEach(([p1,p2,t])=>{const f=P(...p1),g=P(...p2),m=[(f[0]+g[0])/2,(f[1]+g[1])/2];
+    [[[2.52,0,8.38],[4.10,0,8.38],'A ≈ 158 cm'],[[4.10,0,5.83],[4.10,0,8.38],'B ≈ 255 cm']].forEach(([p1,p2,t])=>{const f=P(...p1),g=P(...p2),m=[(f[0]+g[0])/2,(f[1]+g[1])/2];
       o+='<line x1="'+f[0]+'" y1="'+f[1]+'" x2="'+g[0]+'" y2="'+g[1]+'" stroke="#c00" stroke-width="1.5" stroke-dasharray="6 4"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="3" fill="#c00"/>';
       o+='<text x="'+m[0]+'" y="'+(m[1]-5)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#c00" stroke="#fff" stroke-width="4" paint-order="stroke">'+t+'</text>'});
     // altezze dal pavimento: linea sul muro dal pavimento al punto
