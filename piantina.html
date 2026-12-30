@@ -238,14 +238,14 @@ layer('parete','Parete attrezzata',g0=>{
   rr(g,Rr-.36,z0,Rr,ze,'none',DK,.3,{'stroke-dasharray':'1.5 1'});        // pensili
   el(g0,'text',{x:X(Rr-.65),y:Z(6.1),class:'t','text-anchor':'end'},'parete attrezzata');
 });
-layer('pannelli','Pannelli Pintdecor Rovere Cenere (prova)',g=>{
-  // WP2456 Rovere Cenere: muro cucina (dietro basi) e muro parete attrezzata (dietro base e TV)
-  rr(g,2.52,6.43,2.545,9.13,'#8a8176','#4a443f',.15);
-  el(g,'text',{x:X(2.6),y:Z(6.30),class:'t'},'pannello Rovere Cenere');
+layer('pannelli','Pannello marmo Pintdecor: cucina',g=>{
+  // pannello grigio marmorizzato dietro la cucina (colore stimato dalla foto)
+  rr(g,2.52,6.43,2.545,9.13,'#b3aaa4','#4a443f',.15);
+  el(g,'text',{x:X(2.6),y:Z(6.30),class:'t'},'pannello marmo');
 });
-layer('cartapt','Carta Pintdecor Passing Traces (prova)',g=>{
-  // CP0702 Passing Traces dietro base e TV della parete attrezzata (colori stimati dalla foto)
-  rr(g,R-.045,7.30,R-.02,9.70,'#b8a58a','#4a443f',.15);
+layer('cartapt','Pannello marmo Pintdecor: parete attrezzata',g=>{
+  // pannello grigio marmorizzato dietro la parete attrezzata (colore stimato dalla foto)
+  rr(g,R-.045,6.40,R-.02,9.70,'#b3aaa4','#4a443f',.15);
 });
 layer('tvw','TV a muro con braccio (riposo)',g=>{
   rr(g,R-.30,8.70,R-.26,9.66,'#111','#000',.15);
