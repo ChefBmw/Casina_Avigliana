@@ -613,7 +613,7 @@ if(new URLSearchParams(location.search).get('cian')){
     for(const k in LV){if(!LV[k].fisso&&!LV[k].custom)st.on[k]=base(k)||d.cian.includes(k)}applica()}});
 }
 // spaccato: vista di un solo impianto, per le pagine di dettaglio. Elenco chiuso. Non salva mai la vista personale.
-const SPA={rete:['elrete']};
+const SPA={rete:['elrete'],luci:['elluci']};
 const SPA_ARR=['muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','living','tvb','tavolo2'];
 const spq=new URLSearchParams(location.search).get('spaccato');
 if(spq&&SPA[spq]){
