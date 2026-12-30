@@ -452,7 +452,7 @@ ELE.filter(e=>e[1]=='P'&&e[0]!='Balconi').forEach(([r,,x,z])=>{const v=[9.68,1.3
 // cucina: accanto alle prese dello schema (cortesia x2, lavastoviglie, forno e microonde, frigo)
 [[2.62,6.75,1],[2.62,8.66,1],[2.62,7.86,1],[4.27,5.95,2],[4.87,5.95,1]].forEach(([x,z,n])=>ELE.push(['Cucina','R',x,z,n]));
 // tolte da Paolo (X rosse sulla piantina del 30/12)
-[['Camera 1','R',2.82,3.76],['Corridoio','R',5.29,3.99],['Cabina','R',9.17,3.76],['Corridoio','Y',4.68,4.75],['Living','R',7.04,5.92],['Living','R',8.82,9.62],['Cucina','R',4.87,5.95],['Cucina','R',4.27,5.95],['Cucina','R',2.62,6.75],['Cucina','R',2.62,7.86],['Cucina','R',2.62,8.66]].forEach(n=>{const i=ELE.findIndex(e=>e[0]==n[0]&&e[1]==n[1]&&Math.abs(e[2]-n[2])<.02&&Math.abs(e[3]-n[3])<.02);if(i>=0)ELE.splice(i,1)});
+[['Corridoio','R',5.29,3.99],['Cabina','R',9.17,3.76],['Corridoio','Y',4.68,4.75],['Living','R',7.04,5.92],['Living','R',8.82,9.62],['Cucina','R',4.87,5.95],['Cucina','R',4.27,5.95],['Cucina','R',2.62,6.75],['Cucina','R',2.62,7.86],['Cucina','R',2.62,8.66]].forEach(n=>{const i=ELE.findIndex(e=>e[0]==n[0]&&e[1]==n[1]&&Math.abs(e[2]-n[2])<.02&&Math.abs(e[3]-n[3])<.02);if(i>=0)ELE.splice(i,1)});
 // disegna solo i tipi richiesti; leg = voci di legenda [tipo, testo, colonna, riga]
 function disElettrico(g,tipi,leg){
   const T=(x,y,t,c,sz=2)=>el(g,'text',{x,y:y+sz*.36,'text-anchor':'middle',style:`font:700 ${sz}px sans-serif`,fill:c},t);
