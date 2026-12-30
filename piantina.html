@@ -586,7 +586,7 @@ if(st.on.pannelli===undefined)st.on.pannelli=true;
 if(st.on.cartapt===undefined)st.on.cartapt=true;
 if(st.on.tvb===undefined)st.on.tvb=true;
 if(!st.tv2){st.tv2=1;st.on.tvb=true;st.on.tvw=false}
-if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=k!='pavimenti'}
+if(new URLSearchParams(location.search).get('tutti')){salvato=JSON.parse(JSON.stringify(st));for(const k in LV)st.on[k]=PF['Tutto'].includes(k)}
 // zoom con due dita (pinch) e Ctrl+rotella
 const wr=document.getElementById('wrap');let zm=1;
 function zoom(f,cx,cy){
@@ -614,12 +614,13 @@ if(new URLSearchParams(location.search).get('cian')){
 }
 // spaccato: vista di un solo impianto, per le pagine di dettaglio. Elenco chiuso. Non salva mai la vista personale.
 const SPA={rete:['elrete'],luci:['elluci']};
+const SPA_PAG={rete:'rete.html',luci:'luci.html'};
 const SPA_ARR=['muri','murint','balconi','mobcam1','mobcam2','bagno','porte','cucina','pensili','colonne','penisola','tappeti','parete','living','tvb','tavolo2'];
 const spq=new URLSearchParams(location.search).get('spaccato');
 if(spq&&SPA[spq]){
   noSave=true;
   document.getElementById('top').style.display='none';
-  const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important}';document.head.appendChild(stl);document.body.classList.remove('po');
+  const stl=document.createElement('style');stl.textContent='#pan{display:none!important}#wrap{top:0!important;left:0!important;padding:0!important;scrollbar-width:none}#wrap::-webkit-scrollbar{display:none}#zb{position:fixed;top:8px;right:8px;z-index:9;display:flex;gap:6px}@media(max-width:500px){#zb button,#zb a{font-size:15px!important;min-width:36px!important;height:36px!important;padding:0 9px!important}}#zb button,#zb a{font:700 18px system-ui,sans-serif;min-width:42px;height:42px;padding:0 12px;border-radius:21px;border:1px solid #888;background:#fffe;color:#123a8c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(stl);document.body.classList.remove('po');
   st.op={};
   for(const k in LV){if(LV[k].fisso||LV[k].custom){if(LV[k].custom)st.on[k]=false;continue}
     st.on[k]=SPA_ARR.includes(k)||SPA[spq].includes(k);
@@ -629,8 +630,22 @@ if(spq&&SPA[spq]){
     for(const k of ['muri','murint','balconi',...SPA[spq]]){const q=LV[k].g.getBBox();x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.width);y1=Math.max(y1,q.y+q.height)}
     x0-=4;y0-=4;x1+=4;y1+=4;let w=x1-x0,h=y1-y0;const r=1040/1120;
     if(w/h<r){const n=h*r;x0-=(n-w)/2;w=n}else{const n=w/r;y0-=(n-h)/2;h=n}
-    s.setAttribute('viewBox',x0+' '+y0+' '+w+' '+h)});
+    s.setAttribute('viewBox',x0+' '+y0+' '+w+' '+h);adatta()});
+  // adatta alla finestra; se l'utente ha ingrandito a mano, non lo annulla al ridimensionamento
+  let utente=false;
+  const adatta=()=>{utente=false;zoom(Math.min(1,wr.clientWidth/1040,wr.clientHeight/1120)/zm,0,0);wr.scrollTo(0,0)};
+  new ResizeObserver(()=>{if(!utente)zoom(Math.min(1,wr.clientWidth/1040,wr.clientHeight/1120)/zm,0,0)}).observe(wr);
+  const zb=document.createElement('div');zb.id='zb';
+  const bt=(t,f,tt)=>{const b=document.createElement('button');b.textContent=t;b.title=tt;b.onclick=f;zb.appendChild(b)};
+  bt('+',()=>{utente=true;zoom(1.25,wr.clientWidth/2,wr.clientHeight/2)},'Ingrandisci');
+  bt('\u2212',()=>{utente=true;zoom(.8,wr.clientWidth/2,wr.clientHeight/2)},'Riduci');
+  bt('Adatta',adatta,'Tutta la casa');
+  if(window.top===window){const a=document.createElement('a');a.href=SPA_PAG[spq];a.textContent='\u2190 Torna alla pagina';zb.appendChild(a)}
+  document.body.appendChild(zb);
+  addEventListener('wheel',e=>{if(e.ctrlKey)utente=true},{passive:true});
+  addEventListener('touchmove',e=>{if(e.touches.length==2)utente=true},{passive:true});
 }
+window.casaDati=()=>ELE; // i dati dei punti, per le pagine che li contano
 pannello();applica();intera();
 </script><script>if(!/[?&](cian=1|spaccato=)/.test(location.search)){const n=document.createElement('script');n.src='nav.js?v=10';document.body.appendChild(n)}</script>
 </body></html>
