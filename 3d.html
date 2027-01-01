@@ -611,7 +611,7 @@ function mkTex(src){gl.activeTexture(gl.TEXTURE3);const x=gl.createTexture();gl.
 function setWT(k,kind,im){
   let s=tex4;
   if(kind!='onice'){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
-    if(kind=='bianco'){g.fillStyle='#f4f3ef';g.fillRect(0,0,1024,512)}else g.drawImage(kind=='taupe'?imgTaupe:kind=='nero'?imgNero:im,0,0,1024,512); // la foto si adatta al pannello 2,40 x 1,49 m
+    if(kind=='bianco'){g.fillStyle='#ffffff';g.fillRect(0,0,1024,512)}else g.drawImage(kind=='taupe'?imgTaupe:kind=='nero'?imgNero:im,0,0,1024,512); // la foto si adatta al pannello 2,40 x 1,49 m
     s=c}
   if(WT[k])gl.deleteTexture(WT[k]);WT[k]=mkTex(s);WS[k]=kind}
 (function(){const p=document.getElementById('lvp'),d=document.createElement('div');
